@@ -456,8 +456,8 @@ html.oldlogo .logo{font-family:Verdana,sans-serif;font-weight:400;letter-spacing
    Project URL and anon (or publishable) key between the quotes.
    Leave them empty and notes stay in each visitor's browser.
    Never paste the "service_role" or "secret" key here.        */
-window.WALL_SUPABASE_URL = '';
-window.WALL_SUPABASE_KEY = '';
+window.WALL_SUPABASE_URL = 'https://uoklsctbtspqndmmhixj.supabase.co';
+window.WALL_SUPABASE_KEY = 'sb_publishable_YtSJYOguFFJoeUIRICE27g_mJq6OWKe';
 /* ============================================================= */
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -1170,7 +1170,7 @@ $('gbf').addEventListener('submit',async e=>{e.preventDefault();const t=$('gbt')
  if(performance.now()-lastNote<60000){$('gbnote').textContent='One note a minute, please.';return}
  lastNote=performance.now();const n={n:$('gbn').value.trim().slice(0,40),y:+gby.value||0,t,at:Date.now()};
  try{await NOTES_API.add(n)}catch(err){lastNote=-1e9;$('gbnote').textContent='Could not post right now. Please try again in a minute.';return}ST.notes++;try{localStorage.setItem('wall-signed','1')}catch(e){}const m=addCard(Object.assign({k:'note'},n),new THREE.Vector3(0,-.2,cam.position.z-5),0);m.userData.fresh=1;m.userData.tilt=.15;
- $('gbt').value='';$('gbc').textContent='0/200';$('gbnote').textContent=NOTES_API.shared?'Your note is on the wall. It will appear for the next visitors of this site.':'Saved in this browser for now.';$('nudge').hidden=true;nudged=true;renderNotes();pop();shareCard(n)});
+ $('gbt').value='';$('gbc').textContent='0/200';$('gbnote').textContent=NOTES_API.shared?'Your note is on the wall. It will appear for the next visitors of this site.':NOTES_API.err?'Saved in this browser only. Shared notes failed: '+NOTES_API.err:(SB.url&&SB.key)?'Saved in this browser for now.':'Saved in this browser only. The Supabase settings in this file are empty.';$('nudge').hidden=true;nudged=true;renderNotes();pop();shareCard(n)});
 
 // sound (WebAudio, original tones only)
 let AC=null,pad=null,soundOn=true;
