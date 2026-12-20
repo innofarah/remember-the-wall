@@ -456,8 +456,8 @@ html.oldlogo .logo{font-family:Verdana,sans-serif;font-weight:400;letter-spacing
    Project URL and anon (or publishable) key between the quotes.
    Leave them empty and notes stay in each visitor's browser.
    Never paste the "service_role" or "secret" key here.        */
-window.WALL_SUPABASE_URL = 'https://uoklsctbtspqndmmhixj.supabase.co/rest/v1/';
-window.WALL_SUPABASE_KEY = 'sb_publishable_YtSJYOguFFJoeUIRICE27g_mJq6OWKe';
+window.WALL_SUPABASE_URL = '';
+window.WALL_SUPABASE_KEY = '';
 /* ============================================================= */
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -883,7 +883,8 @@ const clamp=v=>Math.max(0,Math.min(1,v));
 addEventListener('wheel',e=>{if(e.target.closest&&e.target.closest('.side,.pop,#cp ul'))return;target=clamp(target+e.deltaY*.00025);tx=cx2(tx+e.deltaX*.01);lastUser=performance.now()},{passive:true});
 let camX=0,camY=0,tx=0,ty=0,vx=0,vy=0,lookX=0,lookY=0;
 const cx2=v=>Math.max(-9,Math.min(9,v)),cy2=v=>Math.max(-3.5,Math.min(4.5,v));
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();let hit=1;
+const typingIn=t=>!!t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable);
+addEventListener('keydown',e=>{if(typingIn(e.target))return;const k=e.key.toLowerCase();let hit=1;
  if(k==='arrowup'||k==='w')target=clamp(target+.012);else if(k==='arrowdown'||k==='s')target=clamp(target-.012);
  else if(k==='arrowleft'||k==='a')tx=cx2(tx-.8);else if(k==='arrowright'||k==='d')tx=cx2(tx+.8);
  else if(k==='q'||k==='pageup')ty=cy2(ty+.6);else if(k==='e'||k==='pagedown')ty=cy2(ty-.6);else hit=0;
@@ -947,7 +948,7 @@ vmB.addEventListener('click',()=>{mode=mode==='desk'?'mob':'desk';try{localStora
 function resize(){layoutUI();const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<600?72:60;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 
-let mapN=0,cur=-1,hold=0,tuck=false,t0=performance.now();
+let skipN=0,mapN=0,cur=-1,hold=0,tuck=false,t0=performance.now();
 function frame(now){
  const t=(now-t0)/1000,xs=Math.min(1,cam.aspect*1.05);
  if(!reduce&&lastUser<0&&now>3500){if(target>=1){hold=hold||now;if(now-hold>10000){target=0;hold=0}}else target=Math.min(1,target+.00005)}
@@ -975,7 +976,7 @@ function frame(now){
   if(/^(n|b|gm)$/.test(u.it.k)){if(!u.passed&&cam.position.z<m.position.z+.5){u.passed=1;softPop()}else if(u.passed&&cam.position.z>m.position.z+3)u.passed=0}
   m.rotation.z=u.tilt*.4+(reduce?0:Math.sin(t*.5+u.ph)*.02);
  }
- R.render(S,cam);requestAnimationFrame(frame)}
+ const busy=typingIn(document.activeElement);if(!busy||(++skipN%4===0))R.render(S,cam);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 
 // chat bar
@@ -1045,7 +1046,7 @@ const SAMPLE_NOTES=[{n:'Rasha',y:2009,t:'i miss when the whole class was online 
  {n:'Ali',y:2010,t:'FarmVille at 6am before school. no regrets.',sample:1},
  {n:'Dana',y:2011,t:'كنا نحكي ساعات عالشات وما نمل',sample:1},
  {n:'',y:2009,t:'the chat pop sound. thats it. thats the note.',sample:1}];
-const SB={url:String(window.WALL_SUPABASE_URL||'').trim().replace(/\/+$/,''),key:String(window.WALL_SUPABASE_KEY||'').trim()};
+const SB={url:String(window.WALL_SUPABASE_URL||'').trim().replace(/\/+$/,'').replace(/\/rest\/v1$/i,'').replace(/\/+$/,''),key:String(window.WALL_SUPABASE_KEY||'').trim()};
 const sbHeaders=()=>{const h={apikey:SB.key};if(/^eyJ/.test(SB.key))h.Authorization='Bearer '+SB.key;return h};
 const localNotes=()=>{let mine=[];try{mine=JSON.parse(localStorage.getItem('wall-notes')||'[]')}catch(e){}return mine};
 const NOTES_API={
@@ -1176,7 +1177,7 @@ let AC=null,pad=null,soundOn=true;
 function tone(f1,f2,d,v){if(!soundOn||!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(f1,AC.currentTime);o.frequency.exponentialRampToValueAtTime(f2,AC.currentTime+d);g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}
 const pop=()=>tone(620,980,.12,.12),tick=()=>tone(1400,1200,.05,.05);
 let lastKey=0,lastBlip=0,lastChime=0;
-const keyClick=()=>{const n=performance.now();if(n-lastKey<35)return;lastKey=n;tone(2300+Math.random()*300,1800,.022,.018)};
+const keyClick=()=>{const n=performance.now();if(n-lastKey<70)return;lastKey=n;tone(2300+Math.random()*300,1800,.022,.018)};
 const softPop=()=>{const n=performance.now();if(n-lastBlip<500)return;lastBlip=n;tone(540,760,.09,.045)};
 const chime=()=>{const n=performance.now();if(n-lastChime<15000)return;lastChime=n;tone(660,662,.18,.045);setTimeout(()=>tone(880,882,.22,.045),130)};
 const moo=()=>{tone(190,150,.55,.09);setTimeout(()=>tone(170,130,.6,.07),380)};
