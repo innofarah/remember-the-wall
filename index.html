@@ -435,6 +435,16 @@ html:not(.navhid) #coach{bottom:calc(300px + env(safe-area-inset-bottom,0px))}
 <div id="toast" role="status"></div>
 <canvas id="scene" aria-label="Floating cards of old status updates, songs and photos"></canvas>
 
+<script>
+/* ===================== GUESTBOOK SETTINGS =====================
+   To share visitors' notes with everyone, paste your Supabase
+   Project URL and anon (or publishable) key between the quotes.
+   Leave them empty and notes stay in each visitor's browser.
+   Never paste the "service_role" or "secret" key here.        */
+window.WALL_SUPABASE_URL = '';
+window.WALL_SUPABASE_KEY = '';
+/* ============================================================= */
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
@@ -1017,10 +1027,20 @@ const SAMPLE_NOTES=[{n:'Rasha',y:2009,t:'i miss when the whole class was online 
  {n:'Ali',y:2010,t:'FarmVille at 6am before school. no regrets.',sample:1},
  {n:'Dana',y:2011,t:'كنا نحكي ساعات عالشات وما نمل',sample:1},
  {n:'',y:2009,t:'the chat pop sound. thats it. thats the note.',sample:1}];
+const SB={url:String(window.WALL_SUPABASE_URL||'').trim().replace(/\/+$/,''),key:String(window.WALL_SUPABASE_KEY||'').trim()};
+const sbHeaders=()=>{const h={apikey:SB.key};if(/^eyJ/.test(SB.key))h.Authorization='Bearer '+SB.key;return h};
+const localNotes=()=>{let mine=[];try{mine=JSON.parse(localStorage.getItem('wall-notes')||'[]')}catch(e){}return mine};
 const NOTES_API={
- shared:false, // set to true once notes are stored in the shared database
- async list(){let mine=[];try{mine=JSON.parse(localStorage.getItem('wall-notes')||'[]')}catch(e){}return [...mine.reverse(),...SAMPLE_NOTES]},
- async add(n){let mine=[];try{mine=JSON.parse(localStorage.getItem('wall-notes')||'[]')}catch(e){}mine.push(n);try{localStorage.setItem('wall-notes',JSON.stringify(mine.slice(-30)))}catch(e){}}};
+ shared:!!(SB.url&&SB.key), // true when the Supabase settings at the top of the page are filled in
+ async list(){
+  if(this.shared){try{const r=await fetch(SB.url+'/rest/v1/notes?select=name,joined,body,created_at&order=created_at.desc&limit=80',{headers:sbHeaders()});if(!r.ok)throw new Error(r.status);
+    return (await r.json()).map(x=>({n:x.name||'',y:x.joined||0,t:String(x.body||''),at:Date.parse(x.created_at)}))}
+   catch(e){console.warn('Shared notes unavailable, using this browser only.',e);this.shared=false;applyNoteWording()}}
+  return [...localNotes().reverse(),...SAMPLE_NOTES]},
+ async add(n){
+  if(this.shared){const r=await fetch(SB.url+'/rest/v1/notes',{method:'POST',headers:Object.assign({'Content-Type':'application/json',Prefer:'return=minimal'},sbHeaders()),body:JSON.stringify({name:n.n||null,joined:n.y||null,body:n.t})});
+   if(!r.ok)throw new Error(await r.text());return}
+  const mine=localNotes();mine.push(n);try{localStorage.setItem('wall-notes',JSON.stringify(mine.slice(-30)))}catch(e){}}};
 const gb=$('gb'),gby=$('gby');
 function applyNoteWording(){const sh=NOTES_API.shared;
  $('madeup').textContent=sh?'Names and posts are made up. Yellow notes are from real visitors.':'Names and posts are made up. Yellow notes are for visitors to leave.';
@@ -1088,7 +1108,7 @@ function showRecap(){if(recapShown||!gb.hidden||!pv.hidden||!qz.hidden||!pf.hidd
  if(!ST.notes){const b=document.createElement('button');b.type='button';b.className='btn';b.style.minHeight='36px';b.textContent='Leave a note';b.onclick=()=>{pf.hidden=true;openGB()};row.append(b)}
  const k=document.createElement('button');k.type='button';k.className='btn g';k.style.minHeight='36px';k.textContent='Keep looking';k.onclick=()=>pf.hidden=true;row.append(k);
  box.append(h,dl,p,row);$('pfb').replaceChildren(box);pf.hidden=false}
-function maybeNudge(){if(nudged||!gb.hidden||!pv.hidden||!qz.hidden||!pf.hidden||document.getElementById('start'))return;let posted=false;try{posted=!!JSON.parse(localStorage.getItem('wall-notes')||'[]').length}catch(e){}if(posted)return;nudged=true;$('nudge').hidden=false}
+function maybeNudge(){if(nudged||!gb.hidden||!pv.hidden||!qz.hidden||!pf.hidden||document.getElementById('start'))return;let posted=false;try{posted=!!localStorage.getItem('wall-signed')||!!JSON.parse(localStorage.getItem('wall-notes')||'[]').length}catch(e){}if(posted)return;nudged=true;$('nudge').hidden=false}
 setTimeout(maybeNudge,120000);
 $('nudge').addEventListener('click',e=>{if(e.target.closest('[data-gb]')||e.target.closest('#nudgex'))$('nudge').hidden=true});
 gby.innerHTML='<option value="">—</option><option value="2005">before 2006</option>'+Array.from({length:10},(_,i)=>2006+i).map(y=>`<option>${y}</option>`).join('')+'<option value="2016">after 2015</option><option value="0">never had an account</option>';
@@ -1109,7 +1129,7 @@ let lastNote=-1e9;
 $('gbf').addEventListener('submit',async e=>{e.preventDefault();const t=$('gbt').value.trim().replace(/https?:\/\/\S+/g,'').slice(0,200);if(!t){$('gbt').focus();return}
  if(performance.now()-lastNote<60000){$('gbnote').textContent='One note a minute, please.';return}
  lastNote=performance.now();const n={n:$('gbn').value.trim().slice(0,40),y:+gby.value||0,t,at:Date.now()};
- ST.notes++;await NOTES_API.add(n);const m=addCard(Object.assign({k:'note'},n),new THREE.Vector3(0,-.2,cam.position.z-5),0);m.userData.fresh=1;m.userData.tilt=.15;
+ try{await NOTES_API.add(n)}catch(err){lastNote=-1e9;$('gbnote').textContent='Could not post right now. Please try again in a minute.';return}ST.notes++;try{localStorage.setItem('wall-signed','1')}catch(e){}const m=addCard(Object.assign({k:'note'},n),new THREE.Vector3(0,-.2,cam.position.z-5),0);m.userData.fresh=1;m.userData.tilt=.15;
  $('gbt').value='';$('gbc').textContent='0/200';$('gbnote').textContent=NOTES_API.shared?'Your note is on the wall. It will appear for the next visitors of this site.':'Saved in this browser for now.';$('nudge').hidden=true;nudged=true;renderNotes();pop();shareCard(n)});
 
 // sound (WebAudio, original tones only)
