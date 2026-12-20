@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remember the wall</title>
+<meta name="claude:search" content="A nostalgic three.js piece, in English, Arabic and Arabizi, framed like a 2009-era social network profile page: blue top bar, sidebars with applications, shared songs and people you may know, and a chat bar. Cards drift past: third-person statuses, shared songs, FarmVille and Pet Society requests, tagged photos. Scroll, drag or tap a year to travel from 2009 to 2015, ending with a goodnight.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1f7,#0d1424);--ink:light-dark(#333,#e6e9f0);--soft:light-dark(#808080,#9aa3b5);--link:light-dark(#3b5998,#9db0de);--denim:#3b5998;--red:#dd3c10;--box:light-dark(#fff,#1b2233);--boxh:light-dark(#edeff4,#232c42);--line:light-dark(#d8dfea,#2e3954);--bar:light-dark(#e9e9e9,#18213a);--solid:light-dark(#fff,#1b2233);--panel:light-dark(#fffffff0,#1b2233f0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:13px/1.4 "Lucida Grande",Tahoma,Verdana,Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+button,input{font:inherit;color:inherit}
+[lang=ar]{font-family:"Noto Sans Arabic",Tahoma,sans-serif}
+.btn{background:#5b74a8;border:1px solid #29447e;color:#fff;font-weight:700;box-shadow:inset 0 1px 0 #8a9cc2;cursor:pointer;border-radius:0}
+.btn.g{background:light-dark(#f2f2f2,#2a3247);border-color:light-dark(#999,#46506b);color:var(--ink);box-shadow:inset 0 1px 0 light-dark(#fff,#3a4460)}
+.ui,.side{position:fixed;z-index:2}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+html.late #warm{background:radial-gradient(70% 55% at 50% 55%,#9fb6ff1c,transparent 70%),radial-gradient(140% 120% at 50% 50%,transparent 50%,#0b0a1444)!important}
+#warm{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(120% 90% at 70% 20%,#ffcf8a22,transparent 60%),radial-gradient(140% 120% at 50% 50%,transparent 55%,#5a3a1a2e);opacity:.9}
+#scene{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.top{top:0;left:0;right:0;height:42px;background:#3b5998;border-bottom:1px solid #133783;color:#fff;padding-inline:max(12px,env(safe-area-inset-left,0px))}
+.top .in{max-width:1000px;margin:auto;height:100%;display:flex;align-items:center;gap:14px}
+.logo{font-size:22px;font-weight:700;letter-spacing:-1px;white-space:nowrap}
+#q{width:190px;height:26px;border:1px solid #20365f;background:#fff;color:#333;padding:0 6px;font-size:16px;border-radius:0}
+.top nav{display:flex;gap:2px}
+.top nav button,.top .r button{background:none;border:0;color:#fff;font-weight:700;height:42px;padding:0 8px;cursor:pointer;white-space:nowrap}
+.top nav button:hover,.top .r button:hover{background:#4b67a1}
+.top nav .sign{background:#fff3c4;color:#5a4300;height:28px;align-self:center;border-radius:3px;margin-left:6px}
+.top nav .sign:hover{background:#ffe98a}
+.top .r{margin-left:auto;display:flex}
+.top .r button{font-weight:400}
+#badge{font-style:normal;background:var(--red);border:1px solid #bb2a0a;border-radius:2px;padding:0 4px;font-size:13px;margin-left:3px}
+@media (max-width:760px){#q,.top .r{display:none}.top nav{margin-left:auto}}
+@media (max-width:560px){.top nav button:nth-child(3),.top nav .sign{display:none}}
+@media (max-width:420px){.top nav button:nth-child(2){display:none}.logo{font-size:20px}}
+</style>
+<style>
+body,.box,.card,.btn,.top,.side,.tl,.pop>header{transition:background .8s,border-color .8s,border-radius .8s,box-shadow .8s}
+[data-era=b] .top{background:linear-gradient(#5571ad,#3b5998)}
+[data-era=b] .card::before{content:"";display:block;height:54px;background:linear-gradient(115deg,#8ea6d4,#e8c49a 70%,#f2dcc0)}
+[data-era=b] .box h3{background:#f6f7f9}
+[data-era=c] body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+[data-era=c] .top{background:#4267b2;border-bottom-color:#29487d}
+[data-era=c] .box,[data-era=c] .card,[data-era=c] .tl,[data-era=c] .menu,[data-era=c] .me{border:0;border-radius:4px;box-shadow:0 1px 2px #0002,0 0 0 1px #0000000d}
+[data-era=c] .box h3{background:none;border-bottom:1px solid #e9ebee;font-size:12px;color:#90949c;text-transform:none}
+[data-era=c] .btn{background:#4267b2;border-color:#4267b2;box-shadow:none;border-radius:3px}
+[data-era=c] .btn.g{background:light-dark(#f6f7f9,#2a3247);border-color:light-dark(#ced0d4,#46506b)}
+[data-era=c] .menu i{border-radius:50%}
+[data-era=c] #f input{border-radius:16px;border-color:light-dark(#dddfe2,#3a4560)}
+[data-era=c] .years button[aria-current=true]{background:#4267b2;border-radius:3px}
+#ui{position:fixed;left:0;top:0;width:100%;height:100%;z-index:2;pointer-events:none;transform-origin:0 0}
+.top,.bar,.pop,.side,.nav{pointer-events:auto}
+.desk .sr{display:grid!important}.desk .sl{display:block!important}
+.desk #q{display:block!important}.desk .top .r{display:flex!important}.desk .top nav{margin-left:0!important}.desk .top nav button{display:block!important}.desk .logo{font-size:22px!important}
+.desk #f>label:first-child{display:inline!important}
+.desk .nav{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}.desk #map{width:132px!important;height:132px!important}.desk .pad{grid-template-columns:repeat(3,40px)!important;grid-template-rows:repeat(3,40px)!important}
+.desk #cw{right:256px!important}
+#vm{border:1px solid light-dark(#b5b5b5,#2e3954);background:light-dark(#f2f2f2,#1f2840);min-height:26px;padding:0 8px;cursor:pointer;flex:none;color:var(--link)}
+</style>
+<div id="ui">
+<header class="ui top"><div class="in">
+<b class="logo">the wall</b>
+<input id="q" type="search" placeholder="Search names, songs…" aria-label="Search the wall">
+<nav><button type="button" data-go="2009">Home</button><button type="button" data-go="2010">Profile</button><button type="button" data-friends="1">Friends</button><button type="button" data-chat="1">Inbox</button><button type="button" id="ntb" aria-expanded="false" aria-controls="nt">Notifications<i id="badge">3</i></button><button type="button" data-gb="1" class="sign">Leave a note</button></nav>
+<span class="r"><button type="button" data-go="2015">Guest</button><button type="button" data-go="2009">Settings</button><button type="button" id="lo">Logout</button></span>
+</div></header>
+
+<style>
+.side{top:54px;width:180px;pointer-events:auto;max-height:calc(100% - 290px);overflow:auto}
+.sl{left:max(12px,calc(50% - 500px))}
+.sr{right:max(12px,calc(50% - 500px));width:240px;display:grid;gap:10px}
+.me{display:flex;gap:8px;align-items:center;padding:6px;background:var(--panel)}
+.me svg{width:50px;height:50px;flex:none;border:1px solid var(--line)}
+.me b{display:block;color:var(--link);font-size:14px}
+.me span{color:var(--soft)}
+.menu{list-style:none;margin:6px 0 0;padding:0;background:var(--panel)}
+.menu button{width:100%;min-height:32px;border:0;background:none;text-align:left;padding:4px 8px;color:var(--link);cursor:pointer;display:flex;gap:7px;align-items:center}
+.menu button:hover{background:var(--boxh)}
+.menu i{width:16px;height:16px;flex:none;border-radius:2px;background:var(--c,#6d84b4)}
+.menu em{margin-left:auto;font-style:normal;background:var(--boxh);color:var(--link);font-weight:700;padding:0 5px;border-radius:2px}
+.menu .h{font-weight:700;color:var(--soft);padding:10px 8px 4px;border-top:1px solid var(--line);margin-top:6px}
+.box{background:var(--panel);border:1px solid var(--line)}
+.box h3{margin:0;background:var(--boxh);border-bottom:1px solid var(--line);font-size:13px;padding:5px 8px;color:var(--ink)}
+.box>div{padding:8px;display:grid;gap:6px}
+.box a,.box b{color:var(--link)}
+.box p{margin:0}
+.box .btn{padding:3px 8px;min-height:32px;justify-self:start}
+.pymk{display:flex;gap:8px;align-items:center}
+.pymk svg{width:40px;height:40px;flex:none;border:1px solid var(--line)}
+#songs button{border:0;background:none;text-align:left;padding:3px 0;cursor:pointer;color:var(--link);display:flex;gap:6px;align-items:baseline;min-height:30px}
+#songs button span{color:var(--soft)}
+#songs button::before{content:"";width:0;height:0;border-left:7px solid currentColor;border-block:5px solid transparent;flex:none}
+@media (max-width:1120px){.sr{display:none}}
+@media (max-width:900px){.sl{display:none}}
+</style>
+<aside class="side sl" aria-label="Menu">
+<div class="me"><img id="meav" alt="" style="width:50px;height:50px;flex:none;border:1px solid var(--line);object-fit:cover;background:#d8dfea"><div><b>Guest</b><span>Edit my profile</span></div></div>
+<ul class="menu">
+<li><button type="button" data-go="2009"><i style="--c:#6d84b4"></i>News Feed</button></li>
+<li><button type="button" data-chat="1"><i style="--c:#7f9ccf"></i>Messages<em>2</em></button></li>
+<li><button type="button" data-gb="1"><i style="--c:#f2d45c"></i>Guestbook</button></li>
+<li><button type="button" data-go="2010"><i style="--c:#8bb0e0"></i>Photos</button></li>
+<li><button type="button" data-go="2011"><i style="--c:#9aa9c9"></i>Events</button></li>
+<li><button type="button" data-friends="1"><i style="--c:#5b74a8"></i>Friends</button></li>
+<li class="h">Applications</li>
+<li><button type="button" data-quiz="1"><i style="--c:#e57373"></i>Quizzes</button></li>
+<li><button type="button" data-find="FarmVille"><i style="--c:#8bc34a"></i>FarmVille</button></li>
+<li><button type="button" data-find="Pet Society"><i style="--c:#f48fb1"></i>Pet Society</button></li>
+<li><button type="button" data-find="Mafia Wars"><i style="--c:#3a3a3a"></i>Mafia Wars</button></li>
+<li><button type="button" data-find="Restaurant City"><i style="--c:#ffd54f"></i>Restaurant City</button></li>
+<li><button type="button" data-find="Texas HoldEm"><i style="--c:#1e7a46"></i>Texas HoldEm Poker</button></li>
+<li><button type="button" data-find="Bejeweled"><i style="--c:#5e35b1"></i>Bejeweled Blitz</button></li>
+<li><button type="button" data-find="CityVille"><i style="--c:#4aa3df"></i>CityVille</button></li>
+</ul>
+</aside>
+<aside class="side sr" aria-label="Requests and suggestions">
+<section class="box"><h3>Requests</h3><div><a>3 friend requests</a><a>47 application requests</a><a>1 event invitation</a></div></section>
+<section class="box"><h3>Shared songs</h3><div id="songs"></div></section>
+<section class="box"><h3 id="gbh">Notes from visitors</h3><div><small id="gbcount" style="color:var(--soft)" hidden></small><div id="gbside"></div><button type="button" class="btn" data-gb="1">Leave a note</button></div></section>
+<section class="box"><h3>People you may know</h3><div><div class="pymk"><svg viewBox="0 0 50 50" aria-hidden="true"><rect width="50" height="50" fill="#dfe4ee"/><circle cx="25" cy="20" r="9" fill="#fff"/><ellipse cx="25" cy="50" rx="17" ry="18" fill="#fff"/></svg><p><b>Karim Issa</b><br><span style="color:var(--soft)">12 mutual friends</span></p></div><button type="button" class="btn g" id="af">Add as friend</button></div></section>
+<section class="box"><h3>Birthdays</h3><div><p>Today: <b>Lina Haddad</b></p><button type="button" class="btn g" id="bd">Write on her wall</button></div></section>
+</aside>
+
+<style>
+.intro{top:54px;left:0;right:0;display:flex;justify-content:center;padding-inline:max(12px,env(safe-area-inset-left,0px));pointer-events:none}
+.card{pointer-events:auto;width:min(520px,100%);background:var(--panel);border:1px solid var(--line);box-shadow:0 2px 10px #0b16301a}
+.card header{display:flex;align-items:baseline;gap:10px;padding:10px 12px 0}
+.card h1{margin:0;font-size:22px;line-height:1.1;color:var(--link);transition:font-size .4s}
+#year{margin-left:auto;color:var(--soft);font-weight:700;font-size:15px}
+.card p{margin:6px 12px 0;color:var(--ink);font-size:13px;max-width:60ch}
+.card small{display:block;margin:4px 12px 0;color:var(--soft);font-size:13px}
+.card p,.card small{transition:opacity .4s,max-height .4s;max-height:8em;overflow:hidden}
+.tucked .card p,.tucked .card small{opacity:0;max-height:0;margin-top:0}
+.tucked .card h1{font-size:17px}
+#f{display:flex;gap:6px;align-items:center;margin:10px 12px 12px;border-top:1px solid var(--line);padding-top:10px}
+#f label{font-weight:700;color:var(--link);white-space:nowrap}
+#f input{flex:1;font-size:16px;min-height:36px;border:1px solid light-dark(#bdc7d8,#3a4560);background:var(--box);padding:0 6px;border-radius:0}
+#f .btn{min-height:36px;padding:0 12px}
+#f label.ph{display:inline-flex;align-items:center;font-weight:700;color:var(--ink)}
+@media (max-width:420px){#f>label:first-child{display:none}}
+#f input:focus-visible,.btn:focus-visible,.menu button:focus-visible,.top button:focus-visible,#q:focus-visible{outline:2px solid #6d84b4;outline-offset:1px}
+</style>
+<section class="ui intro">
+<div class="card">
+<header><h1>Remember the wall</h1><span id="year">2009</span></header>
+<p>Remember logging on after school just to see who wrote on your wall? It's all still here. Drag up or down to move through the years, sideways to look around. The arrows and the map work too. Tap any post to like it or leave a comment, and add a photo of your own.</p>
+<small id="madeup">Names and posts are made up.</small>
+<form id="f" autocomplete="off">
+<input id="st" dir="auto" maxlength="80" placeholder="What's on your mind?" aria-label="Status update">
+<label class="btn g ph" for="phf" title="Add a photo">Photo</label><input id="phf" type="file" accept="image/*" hidden><button type="submit" class="btn">Share</button>
+</form>
+</div>
+</section>
+
+<style>
+.bottom{left:0;right:0;bottom:calc(30px + env(safe-area-inset-bottom,0px));padding:0 12px 8px;display:flex;justify-content:center;pointer-events:none}
+.tl{pointer-events:auto;width:min(520px,100%);background:var(--panel);border:1px solid var(--line);padding:4px 6px 2px}
+.track{height:3px;background:var(--line);overflow:hidden;margin:2px 4px}
+.track i{display:block;height:100%;width:0;background:var(--denim)}
+.years{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.years button{min-height:36px;border:0;background:transparent;color:var(--link);font-weight:700;cursor:pointer}
+.years button[aria-current=true]{background:#5b74a8;color:#fff}
+.years button:focus-visible{outline:2px solid #6d84b4}
+#toast{position:fixed;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);background:#fff9d7;color:#333;border:1px solid #e2c822;padding:8px 14px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:calc(100% - 32px);text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#load{position:fixed;inset:0;display:grid;place-items:center;color:var(--soft);pointer-events:none}
+</style>
+<div id="load">Loading memories…</div>
+<style>
+.nav{position:fixed;z-index:3;bottom:calc(84px + env(safe-area-inset-bottom,0px));display:grid;gap:4px;pointer-events:auto}
+#map{left:max(12px,env(safe-area-inset-left,0px));width:132px;height:132px;border:1px solid var(--line);background:var(--panel);cursor:crosshair;touch-action:none}
+.pad{right:max(12px,env(safe-area-inset-right,0px));grid-template-columns:repeat(3,40px);grid-template-rows:repeat(3,40px)}
+.pad button{border:1px solid var(--line);background:var(--panel);color:var(--link);font-weight:700;font-size:16px;cursor:pointer;touch-action:none;padding:0}
+.pad button:active{background:#5b74a8;color:#fff}
+.pad .c{font-size:12px}
+.mapl{position:fixed;z-index:3;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(220px + env(safe-area-inset-bottom,0px));color:var(--soft);font-size:13px;pointer-events:none}
+@media (max-width:640px){.nav{bottom:calc(98px + env(safe-area-inset-bottom,0px))}#map{width:96px;height:96px}.pad{grid-template-columns:repeat(3,42px);grid-template-rows:repeat(3,42px);gap:2px}.mapl{display:none}}
+@media (max-width:900px) and (min-width:641px){.nav{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
+</style>
+<style>
+.navhid .nav{display:none}
+#cmp{position:fixed;z-index:3;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border:1px solid var(--line);background:var(--panel);cursor:pointer;pointer-events:auto;display:grid;place-items:center}
+#cmp svg{width:24px;height:24px}
+html:not(.navhid) #cmp{bottom:calc(224px + env(safe-area-inset-bottom,0px))}
+@media (max-width:640px){#cmp{bottom:calc(98px + env(safe-area-inset-bottom,0px))}html:not(.navhid) #cmp{bottom:calc(200px + env(safe-area-inset-bottom,0px))}}
+</style>
+<button type="button" id="cmp" aria-pressed="false" aria-label="Show map and arrows"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="#5b74a8" stroke-width="2"/><path d="M12 4l3 8-3 8-3-8z" fill="#dd3c10"/><path d="M12 12l3 0-3 8-3-8z" fill="#5b74a8"/></svg></button>
+<canvas class="nav" id="map" width="264" height="264" aria-label="Map of the wall: tap to move there"></canvas>
+<div class="nav pad" role="group" aria-label="Move around">
+<span></span><button type="button" data-mv="up" aria-label="Move forward in time">▲</button><span></span>
+<button type="button" data-mv="left" aria-label="Move left">◀</button><button type="button" class="c" data-mv="home" aria-label="Back to the middle">●</button><button type="button" data-mv="right" aria-label="Move right">▶</button>
+<span></span><button type="button" data-mv="down" aria-label="Move back in time">▼</button><span></span>
+</div>
+<div class="ui bottom"><div class="tl"><div class="track"><i id="tk"></i></div><nav class="years" id="years" aria-label="Jump to year"></nav></div></div>
+
+<style>
+.bar{position:fixed;z-index:4;left:0;right:0;bottom:0;height:calc(30px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px));background:var(--bar);border-top:1px solid light-dark(#b5b5b5,#2e3954);display:flex;align-items:stretch}
+.bar>span{margin-right:auto;align-self:center;display:flex;gap:10px;align-items:center;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ct{border:0;border-inline:1px solid light-dark(#b5b5b5,#2e3954);background:light-dark(#f2f2f2,#1f2840);font-weight:700;padding:0 14px;min-width:150px;cursor:pointer;display:flex;align-items:center;gap:6px;justify-content:center}
+#ct[aria-expanded=true]{background:var(--solid)}
+#play,#zen,#snd{border:1px solid light-dark(#b5b5b5,#2e3954);background:light-dark(#f2f2f2,#1f2840);min-height:26px;padding:0 8px;cursor:pointer;flex:none}
+#snd[aria-pressed=true]{background:#5b74a8;color:#fff;border-color:#29447e}
+.dot{width:8px;height:8px;border-radius:50%;background:#59c33b;flex:none;transition:background .4s}
+.dot.off{background:#bec3c9}
+.pop{position:fixed;z-index:5;bottom:calc(30px + env(safe-area-inset-bottom,0px));background:var(--solid);border:1px solid light-dark(#7f93bc,#3a4a70);border-bottom:0;box-shadow:0 -2px 10px #0b16302a;display:flex;flex-direction:column;overflow:hidden}
+.pop[hidden]{display:none}
+.pop>header{background:#6d84b4;border-bottom:1px solid #4e6aa3;color:#fff;font-weight:700;display:flex;align-items:center;gap:8px;padding-left:10px;min-height:34px}
+.pop>header button{margin-left:auto;border:0;background:transparent;color:#fff;font-size:18px;width:40px;height:34px;cursor:pointer}
+#cp{right:max(8px,env(safe-area-inset-right,0px));width:min(240px,calc(100% - 16px));max-height:min(420px,calc(100% - 120px))}
+#cp ul{list-style:none;margin:0;padding:2px 0;overflow:auto}
+#cp li button{width:100%;min-height:34px;border:0;background:transparent;display:flex;align-items:center;gap:8px;padding:0 10px;cursor:pointer;text-align:start}
+#cp li button:hover{background:light-dark(#d8dfea,#232c42)}
+#cp li button.offline{color:var(--soft)}
+#cw{right:calc(256px + env(safe-area-inset-right,0px));width:min(260px,calc(100% - 16px))}
+@media (max-width:640px){#cw{right:8px}}
+#log{height:min(240px,40vh);overflow:auto;padding:8px;display:flex;flex-direction:column;gap:4px}
+#log p{margin:0;padding:3px 0;unicode-bidi:plaintext;border-bottom:1px solid var(--boxh)}
+#log p b{color:var(--link);margin-inline-end:4px}
+#log .me b{color:var(--soft)}
+#log .sys{color:var(--soft);text-align:center;border:0;font-style:italic}
+#cf{display:flex;border-top:1px solid var(--line)}
+#cf input{flex:1;border:0;background:transparent;font-size:16px;min-height:40px;padding:0 8px}
+#cf input:focus-visible,#ct:focus-visible,.pop button:focus-visible{outline:2px solid #6d84b4;outline-offset:-2px}
+</style>
+<div class="bar">
+<span><button type="button" id="zen" title="Hide menus (H)">Just memories</button><button type="button" id="snd" aria-pressed="true">♪ Sound on</button><button type="button" id="vm">Mobile site</button> Friends online · <span lang="ar">الأصحاب أونلاين</span></span>
+<button id="ct" type="button" aria-expanded="false" aria-controls="cp"><span class="dot"></span><span>Chat (<b id="cn">0</b>)</span></button>
+</div>
+<section class="pop" id="cp" hidden aria-label="Chat friends">
+<header>Chat · <span lang="ar">دردشة</span><button type="button" id="cpx" aria-label="Close chat list">×</button></header>
+<ul id="fl"></ul>
+</section>
+<section class="pop" id="cw" hidden aria-label="Conversation">
+<header><span class="dot" id="wd"></span><span id="wn" dir="auto"></span><button type="button" id="cwx" aria-label="Close conversation">×</button></header>
+<div id="log" aria-live="polite"></div>
+<form id="cf" autocomplete="off"><input id="cm" dir="auto" maxlength="200" placeholder="Write a message… اكتب رسالة" aria-label="Message"></form>
+</section>
+<style>
+#sp{left:50%;top:50%;transform:translate(-50%,-50%);bottom:auto;width:min(340px,calc(100% - 24px));border-bottom:1px solid light-dark(#7f93bc,#3a4a70)}
+#sp .art{height:150px;display:grid;place-items:center;position:relative;overflow:hidden}
+#sp .art svg{width:64px;height:64px}
+#sp .body{padding:10px 12px;display:grid;gap:6px}
+#sp .body b{color:var(--link);font-size:15px}
+#sp .body p{margin:0;color:var(--soft)}
+#sp .eq{position:absolute;bottom:10px;left:12px;display:flex;gap:3px;align-items:flex-end;height:26px}
+#sp .eq i{width:5px;background:#ffffffcc;animation:eq 1s ease-in-out infinite alternate}
+#sp .eq i:nth-child(2){animation-delay:-.3s}#sp .eq i:nth-child(3){animation-delay:-.6s}#sp .eq i:nth-child(4){animation-delay:-.15s}#sp .eq i:nth-child(5){animation-delay:-.45s}
+@keyframes eq{from{height:4px}to{height:26px}}
+#sp a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;text-decoration:none;justify-self:start}
+</style>
+<style>
+#pv{left:50%;top:50%;transform:translate(-50%,-50%);bottom:auto;width:min(400px,calc(100% - 24px));max-height:calc(100% - 110px);border-bottom:1px solid light-dark(#7f93bc,#3a4a70)}
+#pv .sc{overflow:auto;padding:10px 12px;display:grid;gap:8px}
+.who{display:flex;gap:10px;align-items:flex-start}
+.who .av{width:46px;height:46px;flex:none;border:1px solid var(--line);background:#d8dfea;object-fit:cover}
+.who b{color:var(--link)}
+.who p{margin:2px 0 0;font-size:14px;unicode-bidi:plaintext}
+.who small{color:var(--soft)}
+.acts{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px 0;color:var(--soft)}
+.acts button{border:0;background:none;color:var(--link);cursor:pointer;min-height:34px;padding:0;font-weight:700}
+#pvcm{display:grid;gap:4px}
+#pvcm p{margin:0;background:var(--boxh);padding:5px 8px;unicode-bidi:plaintext}
+#pvcm b{color:var(--link);margin-inline-end:5px}
+#pvcm .typing{background:none;color:var(--soft);font-style:italic}
+#pvf{display:flex;gap:6px}
+#pvf input{flex:1;font-size:16px;min-height:36px;border:1px solid light-dark(#bdc7d8,#3a4560);background:var(--box);padding:0 6px}
+#pvf .btn{padding:0 10px}
+.art{height:130px;display:grid;place-items:center;position:relative;overflow:hidden}
+.art svg{width:56px;height:56px}
+.eq{position:absolute;bottom:10px;left:12px;display:flex;gap:3px;align-items:flex-end;height:24px}
+.eq i{width:5px;background:#ffffffcc;animation:eq 1s ease-in-out infinite alternate}
+.eq i:nth-child(2){animation-delay:-.3s}.eq i:nth-child(3){animation-delay:-.6s}.eq i:nth-child(4){animation-delay:-.15s}.eq i:nth-child(5){animation-delay:-.45s}
+@keyframes eq{from{height:4px}to{height:24px}}
+#pvsong{display:grid;gap:6px}
+#pvsong[hidden],#pvimg[hidden],#ytbox[hidden],#spa[hidden]{display:none!important}
+#ytbox iframe{width:100%;height:100%;border:0;display:block}
+#pvsong a.btn{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;text-decoration:none;justify-self:start}
+#pvimg{width:100%;display:block;border:8px solid #fbfaf6;box-shadow:0 1px 4px #0003}
+</style>
+<section class="pop" id="pv" hidden aria-label="Post">
+<header><span id="pvh">Post</span><button type="button" id="pvx" aria-label="Close post">×</button></header>
+<div class="sc">
+<div class="who"><img class="av" id="pva" alt=""><div><b id="pvn" dir="auto"></b><p id="pvt" dir="auto"></p><small id="pvm"></small></div></div>
+<img id="pvimg" alt="Photo" hidden>
+<div id="pvsong" hidden><div class="art" id="spa" role="button" tabindex="0" aria-label="Play this song" style="cursor:pointer"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#0008"/><path d="M26 20 L46 32 L26 44Z" fill="#fff"/></svg><div class="eq"><i></i><i></i><i></i><i></i><i></i></div></div><div id="ytbox" hidden style="aspect-ratio:16/9;background:#000;width:100%"></div><a class="btn" id="spl" target="_blank" rel="noopener">Open on YouTube</a><small id="spnote" style="color:var(--soft)"></small></div>
+<div class="acts"><button type="button" id="pvl">Like</button><span id="pvc"></span></div>
+<div id="pvcm"></div>
+<form id="pvf" autocomplete="off"><input id="pvi" dir="auto" maxlength="160" placeholder="Write a comment…" aria-label="Write a comment"><button class="btn" type="submit">Comment</button></form>
+</div>
+</section>
+<style>
+#gb{left:50%;top:50%;transform:translate(-50%,-50%);bottom:auto;width:min(420px,calc(100% - 24px));max-height:calc(100% - 100px);border-bottom:1px solid light-dark(#7f93bc,#3a4a70)}
+#gb .sc{overflow:auto;padding:12px;display:grid;gap:10px}
+#gb label{font-weight:700;display:grid;gap:4px}
+#gb input,#gb select,#gb textarea{font:inherit;font-size:16px;border:1px solid light-dark(#bdc7d8,#3a4560);background:var(--box);padding:6px;font-weight:400;border-radius:0}
+#gb textarea{min-height:84px;resize:vertical}
+#gb .row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+#gb .row small,#gbnote{color:var(--soft);font-weight:400}
+#gbl{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.sticky{background:#fff6b8;color:#3a3220;padding:10px 12px;box-shadow:0 1px 3px #0003;font:15px/1.4 "Segoe Print","Bradley Hand","Comic Sans MS",cursive;unicode-bidi:plaintext}
+.sticky small{display:block;margin-top:4px;color:#7a6a40;font:13px "Lucida Grande",Tahoma,sans-serif}
+#gbside{display:grid;gap:6px}
+#gbshare[hidden]{display:none!important}
+#gbside .sticky{font-size:13px;padding:6px 8px}
+</style>
+<section class="pop" id="gb" hidden aria-label="Sign the wall">
+<header>Sign the wall · <span lang="ar">وقّع على الحائط</span><button type="button" id="gbx" aria-label="Close guestbook">×</button></header>
+<div class="sc">
+<div style="display:grid;gap:4px"><b style="font-size:15px">Leave a note for the next person who misses this.</b>
+<span id="gbexp" style="color:var(--soft)"></span><span id="gbexpar" lang="ar" dir="rtl" style="text-align:right"></span></div>
+<form id="gbf" autocomplete="off" style="display:grid;gap:10px">
+<label>Your name <input id="gbn" maxlength="40" dir="auto" placeholder="Optional"></label>
+<label>What do you miss? <textarea id="gbt" maxlength="200" dir="auto" required placeholder="Write anything… شو بتشتاق؟"></textarea></label>
+<div class="row"><label style="display:flex;gap:6px;align-items:center">I joined in <select id="gby"></select></label><small id="gbc">0/200</small></div>
+<div class="row"><button class="btn" type="submit" style="min-height:36px;padding:0 14px">Post note</button><small id="gbnote"></small></div>
+<div id="gbshare" hidden style="display:grid;gap:8px;justify-items:center;border-top:1px solid var(--line);padding-top:10px">
+<b>Share your note</b><img id="gbimg" alt="Your note as an image" style="width:min(220px,70%);box-shadow:0 2px 8px #0003">
+<div class="row" style="gap:8px"><a class="btn" id="gbdl" download="my-note-on-the-wall.png" style="display:inline-flex;align-items:center;min-height:36px;padding:0 12px;text-decoration:none">Save image</a><button type="button" class="btn g" id="gbsh" style="min-height:36px;padding:0 12px">Share</button></div>
+<small style="color:var(--soft);text-align:center">If saving doesn't work here, press and hold the image to save it.</small></div>
+</form>
+<div id="gbl" aria-live="polite"></div>
+</div>
+</section>
+<style>
+.dlg{left:50%;top:50%;transform:translate(-50%,-50%);bottom:auto;width:min(420px,calc(100% - 24px));max-height:calc(100% - 100px);border-bottom:1px solid light-dark(#7f93bc,#3a4a70)}
+.dlg .sc{overflow:auto;padding:12px;display:grid;gap:10px}
+#nt{top:42px;bottom:auto;left:max(8px,calc(50% - 120px));width:min(330px,calc(100% - 16px));border-bottom:1px solid light-dark(#7f93bc,#3a4a70);max-height:60%}
+#ntl{list-style:none;margin:0;padding:0;overflow:auto}
+#ntl button{width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 10px;min-height:44px;cursor:pointer;display:flex;gap:8px;align-items:center}
+#ntl button:hover{background:var(--boxh)}
+#ntl .new{background:light-dark(#edf2fa,#1e2840)}
+#ntl i{width:8px;height:8px;border-radius:50%;background:#5b74a8;flex:none}
+#ntl .old i{background:transparent}
+.prow{display:flex;gap:12px;align-items:center}
+.prow img{width:72px;height:72px;border:1px solid var(--line);flex:none}
+.prow b{font-size:18px;color:var(--link)}
+.pinfo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;margin:0}
+.pinfo dt{color:var(--soft);text-align:right}
+.pinfo dd{margin:0}
+.plist{display:grid;gap:4px}
+.plist button{border:0;background:var(--boxh);text-align:left;padding:6px 8px;cursor:pointer;min-height:36px;unicode-bidi:plaintext}
+.plist button span{color:var(--soft);margin-inline-end:6px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.fgrid button{border:1px solid var(--line);background:var(--box);padding:8px;cursor:pointer;display:grid;justify-items:center;gap:4px;color:var(--link);font-weight:700;min-height:44px}
+.fgrid img{width:56px;height:56px}
+.qopt{display:grid;gap:6px}
+.qopt button{border:1px solid var(--line);background:var(--box);text-align:left;padding:10px;cursor:pointer;min-height:44px;font-size:14px}
+.qopt button:hover{background:var(--boxh)}
+.qres{background:#fff6b8;color:#3a3220;padding:14px;text-align:center;display:grid;gap:4px}
+.qres b{font-size:20px}
+.qbar{height:4px;background:var(--line)}.qbar i{display:block;height:100%;background:#5b74a8}
+</style>
+<style>#nudge{display:flex;flex-direction:row}#nudge[hidden]{display:none}
+#notebtn{position:fixed;z-index:3;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));pointer-events:auto;background:#fff6b8;color:#3a3220;border:0;box-shadow:0 3px 10px #0003;padding:12px 16px 10px;transform:rotate(-2deg);cursor:pointer;text-align:left;display:grid;gap:2px;font:700 15px "Lucida Grande",Tahoma,sans-serif;transition:transform .2s}
+#notebtn:hover,#notebtn:focus-visible{transform:rotate(0) scale(1.04)}
+#notebtn::before{content:"";position:absolute;top:-8px;left:50%;width:56px;height:16px;margin-left:-28px;background:#ffffffaa;transform:rotate(3deg)}
+#notebtn small{font:400 13px "Noto Sans Arabic",Tahoma,sans-serif;color:#6a5a30}
+html:not(.navhid) #notebtn{bottom:calc(224px + env(safe-area-inset-bottom,0px))}
+#coach{position:fixed;z-index:4;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(160px + env(safe-area-inset-bottom,0px));width:min(260px,calc(100% - 24px));background:#3b5998;color:#fff;padding:10px 12px;font-size:14px;box-shadow:0 3px 10px #0004;pointer-events:auto}
+#coach::after{content:"";position:absolute;right:40px;bottom:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#3b5998}
+#coach[hidden]{display:none}
+html:not(.navhid) #coach{bottom:calc(300px + env(safe-area-inset-bottom,0px))}
+@media (max-width:640px){#notebtn{bottom:calc(98px + env(safe-area-inset-bottom,0px));padding:10px 12px 8px;font-size:14px}html:not(.navhid) #notebtn{bottom:calc(200px + env(safe-area-inset-bottom,0px))}#coach{bottom:calc(170px + env(safe-area-inset-bottom,0px))}}
+</style>
+<button type="button" id="notebtn" data-gb="1">Leave a note<small>اترك كلمة</small></button>
+<div id="coach" hidden role="status">Miss those days? Leave a short note here. Other visitors will read it on the wall.</div>
+<div id="nudge" class="pop" hidden role="status" style="left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));width:min(380px,calc(100% - 24px));background:#fff6b8;color:#3a3220;border:1px solid #e2c822;padding:12px 14px;gap:10px;align-items:center">
+<span style="flex:1">Felt something? Leave a note for the others.</span><button type="button" class="btn" data-gb="1" style="min-height:36px;padding:0 10px">Leave a note</button><button type="button" id="nudgex" aria-label="Dismiss" style="border:0;background:none;font-size:18px;cursor:pointer;width:32px;height:36px;color:#3a3220">×</button></div>
+<section class="pop" id="nt" hidden aria-label="Notifications"><header>Notifications<button type="button" id="ntx" aria-label="Close notifications">×</button></header><ul id="ntl"></ul></section>
+<section class="pop dlg" id="pf" hidden aria-label="Profile"><header><span id="pfh">Profile</span><button type="button" id="pfx" aria-label="Close profile">×</button></header><div class="sc" id="pfb"></div></section>
+<section class="pop dlg" id="qz" hidden aria-label="Quiz"><header>Quizzes · Which Lebanese snack are you?<button type="button" id="qzx" aria-label="Close quiz">×</button></header><div class="sc" id="qzb"></div></section>
+</div>
+<style>
+#start{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:linear-gradient(#fff 0,#edf0f6 100%);color:#333;transition:opacity .6s}
+#start.out{opacity:0;pointer-events:none}
+#start .sb{background:#3b5998;color:#fff;height:56px;display:flex;align-items:center;padding:0 max(16px,calc(50% - 480px));font-size:28px;font-weight:700;letter-spacing:-1px;border-bottom:1px solid #133783}
+#start .sm{flex:1;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:center;max-width:980px;margin:0 auto;padding:24px 16px;width:100%}
+#start h2{color:#0e385f;font-size:clamp(22px,3vw,30px);line-height:1.2;margin:0 0 8px}
+#start p{margin:0;color:#555;font-size:15px}
+#start svg{width:100%;max-width:440px;margin-top:20px}
+#start .sbox{background:#fff;border:1px solid #c4cde0;padding:20px;display:grid;gap:12px}
+#start .sbox h3{margin:0;color:#3b5998;font-size:18px}
+#start .prog{height:12px;border:1px solid #8b9dc3;background:#fff;padding:1px}
+#start .prog i{display:block;height:100%;width:4%;background:linear-gradient(#8fa6d6,#5b74a8);transition:width .3s}
+#start .btn{min-height:44px;font-size:16px}
+#start .btn:disabled{opacity:.55;cursor:default}
+#start small{color:#777}
+#joinyrs button{border:1px solid #c4cde0;background:#f7f8fb;color:#3b5998;font:13px 'Lucida Grande',Tahoma,sans-serif;font-weight:700;min-height:36px;min-width:52px;cursor:pointer}
+#joinyrs button[aria-checked=true]{background:#5b74a8;color:#fff;border-color:#29447e}
+@media (max-width:700px){#start .sm{grid-template-columns:1fr;align-content:center}#start svg{display:none}}
+</style>
+<div id="start" role="dialog" aria-label="Welcome">
+<div class="sb">the wall</div>
+<div class="sm">
+<div><h2>Remember the people you grew up with.</h2><p>Statuses, shared songs, farm requests and late-night chats, from whenever you joined.</p><div id="sreal" style="margin-top:16px;font-size:15px;line-height:1.5;color:#4b4f56;display:flex;gap:10px;align-items:flex-start"></div>
+<svg viewBox="0 0 440 200" aria-hidden="true"><g stroke="#b7c4df" stroke-width="2"><line x1="60" y1="120" x2="160" y2="60"/><line x1="160" y1="60" x2="280" y2="90"/><line x1="280" y1="90" x2="380" y2="50"/><line x1="160" y1="60" x2="200" y2="160"/><line x1="200" y1="160" x2="280" y2="90"/><line x1="280" y1="90" x2="350" y2="160"/><line x1="60" y1="120" x2="200" y2="160"/></g>
+<g fill="#d8dfea" stroke="#8b9dc3" stroke-width="2"><circle cx="60" cy="120" r="22"/><circle cx="160" cy="60" r="26"/><circle cx="280" cy="90" r="30"/><circle cx="380" cy="50" r="20"/><circle cx="200" cy="160" r="22"/><circle cx="350" cy="160" r="20"/></g>
+<g fill="#fff"><circle cx="160" cy="54" r="8"/><circle cx="280" cy="82" r="9"/><circle cx="60" cy="115" r="7"/><circle cx="200" cy="155" r="7"/></g></svg></div>
+<div class="sbox"><h3>Welcome back</h3><p id="stxt">Loading your wall…</p><div class="prog"><i id="sprog"></i></div>
+<label style="display:grid;gap:6px;color:#333;font-weight:700">When did you join?<span id="joinyrs" role="radiogroup" aria-label="Year you joined" style="display:flex;flex-wrap:wrap;gap:4px;font-weight:400"></span></label>
+<button type="button" class="btn" id="enter" disabled>Enter as Guest</button><small>No account, no password. Sound starts when you enter.</small></div>
+</div></div>
+<style>
+.zen #ui>*:not(.bar):not(.pop){opacity:0;pointer-events:none!important;transition:opacity .5s}
+.zen #ui .bar{opacity:0;pointer-events:none;transition:opacity .5s}
+#zenx{position:fixed;z-index:6;right:max(12px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));border:1px solid #fff8;background:#3b599899;color:#fff;font:13px "Lucida Grande",Tahoma,sans-serif;padding:0 14px;min-height:40px;cursor:pointer}
+#zenx[hidden]{display:none}
+</style>
+<button type="button" id="zenx" hidden>Show menus</button>
+<style>
+#chap{position:fixed;z-index:5;left:50%;top:40%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;opacity:0;color:#3b5998;background:#fffdf8;padding:18px 34px 16px;box-shadow:0 6px 30px #0002;max-width:calc(100% - 32px)}
+#chap b{display:block;font:700 clamp(40px,8vw,84px)/1 "Lucida Grande",Tahoma,sans-serif;letter-spacing:-2px}
+#chap span{display:block;font:400 clamp(17px,2.4vw,24px) "Lucida Grande",Tahoma,sans-serif;margin-top:8px;color:#4b4f56}
+#chap small{display:block;font:400 16px "Noto Sans Arabic",Tahoma,sans-serif;margin-top:4px;color:#6b6f76}
+#chap.on{animation:chap 5.2s ease forwards}
+@keyframes chap{0%{opacity:0;transform:translate(-50%,-47%)}22%{opacity:1;transform:translate(-50%,-50%)}78%{opacity:1}100%{opacity:0}}
+
+#playbar{position:fixed;z-index:6;left:50%;bottom:calc(40px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:#3b5998ee;color:#fff;padding:8px 10px 8px 14px;font:13px "Lucida Grande",Tahoma,sans-serif;box-shadow:0 3px 12px #0004}
+#playbar[hidden]{display:none}
+#playbar button{border:1px solid #fff8;background:none;color:#fff;min-height:34px;padding:0 12px;cursor:pointer}
+.playing #ui>*:not(.pop){opacity:0;pointer-events:none!important;transition:opacity .6s}
+#playbar{bottom:max(16px,env(safe-area-inset-bottom,0px))!important}
+</style>
+<div id="chap" aria-live="polite"><b></b><span></span><small lang="ar" dir="rtl"></small></div>
+<div id="playbar" hidden><span id="playtxt">Walking through the years…</span><button type="button" id="playstop">Stop</button></div>
+<div id="warm" aria-hidden="true"></div>
+<div id="toast" role="status"></div>
+<canvas id="scene" aria-label="Floating cards of old status updates, songs and photos"></canvas>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const ERAS=[
+ {y:2006,items:[
+  {k:'s',n:'Rawan Khalil',t:'is in the library. again.'},
+  {k:'p',n:'Nadia Kassem'},
+  {k:'s',n:'Hadi Nasr',t:'is wondering why everyone writes in the third person.'},
+  {k:'g',t:'When I was your age, Pluto was a planet',m:'2,418,302 members'},
+  {k:'w',n:'Tarek Fares',t:'saw u at the mall today lol. why didnt u say hi'},
+  {k:'s',n:'Ziad Mrad',t:'is rearranging his top friends. this means something.'},
+  {k:'n',c:1,t:'Sevag Kassabian added you as a friend.'}]},
+ {y:2007,items:[
+  {k:'s',n:'Rana Saab',t:'is listening to the same song on repeat. do not judge.'},
+  {k:'ph',n:'Layal Ghandour',t:'tagged you in 63 photos from "sat nite!!!"'},
+  {k:'n',c:4,t:'Sevag Kassabian threw a sheep at you.'},
+  {k:'s',n:'Mira Chidiac',t:'is it\'s complicated.'},
+  {k:'f',n:'Hiba Mroueh'},
+  {k:'w',n:'Omar Haddad',t:'did you finish the homework?? sending you mine is not an option'},
+  {k:'s',n:'Ali Zein',t:'is so bored in 3rd period.'},
+  {k:'s',n:'Maya Nassar',t:'is bored. bored. BORED.',cm:[['Rami Itani','same lol'],['Maya Nassar','someone suggest a movie']]}]},
+ {y:2008,items:[
+  {k:'b',t:'Happy birthday!!!',c:41},
+  {k:'s',n:'Khaled Sinno',t:'is going to bed. night all.'},
+  {k:'ph',n:'Rola Jaber',t:'added 2 new photos to the album "mobile uploads"'},
+  {k:'w',n:'Rawan Khalil',t:'remember when we said we\'d be friends forever? still on.'},
+  {k:'g',t:'I check the fridge every 10 minutes hoping new food appeared',m:'891,044 members'},
+  {k:'s',n:'Charbel Akl',t:'is taking a quiz to find out which pasta shape he is.'}]},
+ {y:2009,items:[
+  {k:'l',n:'Rola Jaber',t:'and 3 others like this.'},
+  {k:'s',n:'Bilal Hamdan',t:'is now friends with Hiba Mroueh and 6 other people.'},
+  {k:'n',c:12,t:'Your FarmVille crops have withered. Your neighbours need help.'},
+  {k:'s',n:'Rana Saab',t:'changed her cover photo.'},
+  {k:'ph',n:'Hadi Nasr',t:'changed his profile picture.'},
+  {k:'w',n:'Nadia Kassem',t:'call me when u see this!!!'},
+  {k:'s',n:'Mira Chidiac',t:'is single.'}]},
+ {y:2010,items:[
+  {k:'s',n:'Dima Halabi',t:'checked in at Corner Diner with 14 friends.'},
+  {k:'l',n:'Ziad Mrad',t:'and 112 mutual friends.'},
+  {k:'w',n:'Tarek Fares',t:'why does nobody write on walls anymore'},
+  {k:'s',n:'Layal Ghandour',t:'is it weird that I miss the old layout?'},
+  {k:'n',c:23,t:'23 new notifications.'}]},
+ {y:2011,items:[
+  {k:'s',n:'Guest',t:'— 14 friends wrote on your timeline today.'},
+  {k:'l',n:'Rawan Khalil',t:'and 41 others wrote on your timeline.'},
+  {k:'s',n:'Charbel Akl',t:'Seen 9:41 PM'},
+  {k:'w',n:'Hiba Mroueh',t:'found our old album. we were SO young.'},
+  {k:'ph',n:'Ali Zein',t:'shared a memory: 5 years ago today.'}]},
+ {y:2012,items:[
+  {k:'s',n:'Sevag Kassabian',t:'is offline.'},
+  {k:'b',t:'On this day, 6 years ago',c:1}]}
+];
+// Arabic script (ar:1) and Lebanese-style Arabizi posts, woven into each year
+const AR={
+ 2006:[{k:'s',n:'Hadi Nasr',t:'is bored.',cm:[['Rawan Khalil','same'],['Tarek Fares','come over then'],['Hadi Nasr','cant. grounded.']]},
+  {k:'s',n:'Lina Haddad',t:'is bi jam3a. ma fi wifi. ma fi 7ada.'},
+  {k:'s',n:'Rami Itani',t:'is 3am yedros 3al balcon. ma fi kahraba.'},
+  {ar:1,k:'n',c:2,t:'كريم عيسى أضافك كصديق'}],
+ 2007:[{k:'w',n:'Sara Mansour',t:'wenik?? 2alou safarte w ma 2eltile'},
+  {k:'s',n:'Georges Saade',t:'is waiting for the results... ya rab.'}],
+ 2008:[{k:'s',n:'Rami Itani',t:'is bored. ma fi shi ya3mlo hon.',cm:[['Nour Saleh','ta3a la3na'],['Georges Saade','ana kaman']]},
+  {ar:1,k:'b',t:'كل سنة وانت سالم!!!',c:37,m:'٣٧ صديق كتبوا على حائطك'},
+  {k:'s',n:'Maya Nassar',t:'chou 3am ta3mlo kelkon? ana zah2aneh.'},
+  {ar:1,k:'f',n:'نور صالح'}],
+ 2009:[{k:'s',n:'Rawan Khalil',t:'is bored. who wants to go to the corniche?'},
+  {k:'s',n:'Youssef Aoun',t:'is looking for a nokia charger. 7ada ma3o??'},
+  {ar:1,k:'n',c:9,t:'هنادي بعتتلك هدية بالمزرعة.'},
+  {k:'w',n:'Nour Saleh',t:'tagged you in 200 pics men el 3ers lol'}],
+ 2010:[{ar:1,k:'g',t:'نحنا اللي كنا نكتب عربي بالأرقام 3 و7 و2',m:'٥١٢٬٠٠٠ عضو'},
+  {k:'s',n:'Rami Itani',t:'is yalla, 3al ba7er!'},
+  {k:'w',n:'Lina Haddad',t:'shou hal sura?? hahahahaha ma7ayeta'}],
+ 2011:[{k:'s',n:'Rami Itani',t:'is mesh 3ajbo el news feed el jdid. rja3ouna el wall.'},
+  {k:'w',n:'Maya Nassar',t:'miss el ayyam hayde wallah'}]};
+ERAS.forEach(e=>(AR[e.y]||[]).forEach((it,i)=>e.items.splice(1+i*2,0,it)));
+// app & game requests
+const GM={
+ 2008:[{k:'gm',g:'pet',app:'Pet Society',t:'Rawan Khalil\'s pet visited your house and left you a gift.',b:'Open gift'},
+  {k:'gm',g:'farm',app:'FarmVille',t:'Rami Itani found a lonely cow wandering his farm. Will you give it a home?',b:'Adopt cow'}],
+ 2009:[{k:'gm',g:'mafia',app:'Mafia Wars',t:'Georges Saade needs 3 more members for his family.',b:'Join family'},
+  {k:'gm',g:'resto',app:'Restaurant City',t:'Lina Haddad needs a tomato for her kitchen!',b:'Send tomato'},
+  {k:'n',c:47,t:'47 app requests. Pet Society, FarmVille, Cafe World, Mafia Wars…'},
+  {k:'gm',g:'farm',app:'FarmVille',t:'Maya Nassar sent you a pink tractor. Plow faster!',b:'Accept'}],
+ 2010:[{k:'gm',g:'poker',app:'Texas HoldEm Poker',t:'Nour Saleh sent you 500 free chips. All in?',b:'Collect chips'},
+  {k:'gm',g:'gem',app:'Bejeweled Blitz',t:'Omar Haddad scored 412,300 this week. Can you beat it?',b:'Play now'},
+  {k:'gm',g:'cafe',app:'Cafe World',t:'Your dishes are about to spoil! Karim Issa can serve them.',b:'Help out'},
+  {k:'gm',g:'pet',app:'Pet Society',t:'Sara Mansour\'s pet wants to play with yours.',b:'Visit'}],
+ 2011:[{k:'gm',g:'city',app:'CityVille',t:'Bilal Hamdan wants you to staff his bakery.',b:'Send staff'}]};
+ERAS.forEach(e=>(GM[e.y]||[]).forEach((it,i)=>e.items.splice(2+i*3,0,it)));
+const EX={
+ 2006:[{k:'info',rows:[['Relationship status','Single'],['Looking for','Friendship, Networking'],['Activities','sleeping, msn, more sleeping'],['Favorite music','whatever is on my mp3 player'],['Favorite quotes','"live, laugh, love" — me, 2009'],['About me','im not good at writing about myself']]},
+  {k:'tf',n:['Rawan','Tarek','Nadia','Rami','Sevag','Ziad','Lina','Hadi']}],
+ 2007:[{k:'cb',n:'Rawan Khalil',t:'r u online?? check ur wall'},{k:'gift',g:'cupcake',n:'Hiba Mroueh',t:'sent you a gift: a cupcake.'},{k:'pol',t:'sat nite!!!'}],
+ 2008:[{k:'rel',n:'Mira Chidiac',t:'changed her relationship status from "In a Relationship" to "Single".',br:1,c:24},{k:'cb',n:'Rami Itani',t:'brb, ra7et el kahraba'},{k:'pol',t:'graduation 11 :)'}],
+ 2009:[{k:'gift',g:'flower',n:'Lina Haddad',t:'sent you a flower. Plant it in your garden?'},{k:'cb',n:'Maya Nassar',t:'did u get my farmville request lol'},{k:'tf',n:['Maya','Nour','Georges','Hiba','Omar','Lina','Bilal','Sara']}],
+ 2010:[{k:'rel',n:'Georges Saade',t:'is now in a relationship.',c:63},{k:'pol',t:'el 3ers, summer 2013'},{k:'gift',g:'balloon',n:'Nour Saleh',t:'sent you a birthday balloon.'}],
+ 2011:[{k:'cb',n:'Karim Issa',t:'seen. no reply. classic.'},{k:'pol',t:'old album, found it!'}]};
+ERAS.forEach(e=>(EX[e.y]||[]).forEach((it,i)=>e.items.splice(Math.min(e.items.length,3+i*3),0,it)));
+const SONGS=[
+ {y:2009,n:'Nadia Kassem',a:'Gnarls Barkley',s:'Crazy',t:'still cant stop listening to this'},
+ {y:2009,n:'Layal Ghandour',a:'Avril Lavigne',s:'Girlfriend',t:'this was SO my song'},
+ {y:2009,n:'Karim Issa',a:'Amr Diab',s:'Wayah',t:'el album kello 7elo'},
+ {y:2009,n:'Georges Saade',a:'Black Eyed Peas',s:'I Gotta Feeling',t:'graduation party anthem'},
+ {y:2010,n:'Rami Itani',a:'Bruno Mars',s:'Just the Way You Are',t:'this song was everywhere this year'},
+ {y:2011,n:'Nour Saleh',a:'Coldplay',s:'Paradise',t:'the elephant in this video lol'},
+ {y:2010,n:'Hiba Mroueh',a:'Owl City',s:'Fireflies',t:'cant sleep'},
+ {y:2010,n:'Maya Nassar',a:'Justin Bieber',s:'Baby',t:'dont judge'},
+ {y:2011,n:'Mira Chidiac',a:'Taylor Swift',s:'Love Story',t:'no comment'},
+ {y:2011,n:'Sara Mansour',a:'Adele',s:'Rolling in the Deep',t:'this voice'},
+ {y:2011,n:'Ziad Mrad',a:'One Direction',s:'What Makes You Beautiful',t:'my sister made me share this.'},
+ {y:2013,n:'Sara Mansour',a:'Elissa',s:'Aa Bali Habibi',t:'elissa mood today'},
+ {y:2012,n:'Tarek Fares',a:'Gotye',s:'Somebody That I Used to Know',t:'everyone shared this. now me too.'},
+ {y:2012,n:'Rawan Khalil',a:'Carly Rae Jepsen',s:'Call Me Maybe',t:'not sorry'},
+ {y:2012,n:'Lina Haddad',a:'Fairuz',s:'Kifak Inta',t:'sabah el kheir'},
+ {y:2013,n:'Layal Ghandour',a:'Pharrell Williams',s:'Happy',t:'cant stop smiling at this video'},
+ {y:2014,n:'Rami Itani',a:'Ziad Rahbani',s:'Bema Enno',t:'ziad, always ziad'},
+ {y:2014,n:'Ziad Mrad',a:'Avicii',s:'Wake Me Up',t:'on every road trip'},
+ {y:2015,n:'Sara Mansour',a:'Adele',s:'Hello',t:'adele is back'}];
+// the wall runs 2009 to 2015
+ERAS.forEach((e,i)=>e.y=2009+i);
+const LATE={2013:[{k:'s',n:'Hadi Nasr',t:'is feeling nostalgic.'},{k:'n',c:5,t:'Rawan Khalil invited you to play Candy Crush Saga.'}],
+ 2014:[{k:'w',n:'Tarek Fares',t:'you have 24 hours for the ice bucket challenge. yalla.'},{k:'s',n:'Maya Nassar',t:'is watching the world cup on a rooftop in Gemmayze.'}],
+ 2015:[{k:'s',n:'Nour Saleh',t:'is looking at old photos from 2009. we were babies.'}]};
+ERAS.forEach(e=>(LATE[e.y]||[]).forEach((it,i)=>e.items.splice(Math.min(e.items.length,2+i*3),0,it)));
+
+// a few everyday posts that used to belong to the story, kept as ordinary posts
+{const KEEP={2010:[{k:'s',n:'Ziad Mrad',t:'Zahle, Berdawni, mezze and the whole family. sunday done right.',cm:[['Hadi Nasr','next week in Baalbek?']]}],
+ 2012:[{k:'s',n:'Hadi Nasr',t:'back in Baalbek for the weekend.',cm:[['Ziad Mrad','save me a sfiha']]}],
+ 2013:[{k:'s',n:'Rawan Khalil',t:'Manara at sunset. Jabal el Sheikh behind us and the whole family on the balcony.',cm:[['Bilal Hamdan','ya 3ayni 3al Beqaa']]}],
+ 2014:[{k:'s',n:'Bilal Hamdan',t:'stopped in Chtaura for labneh sandwiches on the way up. every single time.'}]};
+ ERAS.forEach(e=>(KEEP[e.y]||[]).forEach((it,i)=>e.items.splice(Math.min(e.items.length,2+i*4),0,it)))}
+ERAS.forEach(e=>SONGS.filter(x=>x.y===e.y).forEach((x,i)=>e.items.splice(Math.min(e.items.length,1+i*4),0,Object.assign({k:'song'},x))));
+let guestImg=null;
+const SZ={note:2.3,ev:3,song:3.5,n:2.7,b:2.9,p:3,cb:2.7,pol:2.5,tf:3.3,info:3.7,gift:3,rel:3.3,gm:3.4};
+const SPAN=64, CW=640, P=30, DENIM='#3b5998', RED='#e0402b', GRAY='#90949c', TXT='#1c1e21';
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const F=(w,s)=>`${w} ${s}px "Lucida Grande", Tahoma, Verdana, sans-serif`;
+
+function lines(x,s,max){x.font=x.font;const out=[];let cur='';for(const w of s.split(' ')){const t=cur?cur+' '+w:w;if(x.measureText(t).width>max&&cur){out.push(cur);cur=w}else cur=t}if(cur)out.push(cur);return out}
+function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function avatar(x,a,b,s,seed){
+ x.fillStyle=['#d8dfea','#e3e7ef','#dfe4ee'][seed%3];x.fillRect(a,b,s,s);
+ x.fillStyle='#fff';x.beginPath();x.arc(a+s/2,b+s*.4,s*.19,0,7);x.fill();
+ x.beginPath();x.ellipse(a+s/2,b+s*1.02,s*.36,s*.38,0,Math.PI,0);x.fill();
+ x.strokeStyle='#c4cde0';x.lineWidth=2;x.strokeRect(a+1,b+1,s-2,s-2)}
+function button(x,a,b,label,primary){x.font=F('bold',22);const w=x.measureText(label).width+36;rr(x,a,b,w,44,4);x.fillStyle=primary?'#5b74a8':'#f2f2f2';x.fill();x.strokeStyle=primary?'#29447e':'#c4cde0';x.lineWidth=2;x.stroke();x.fillStyle=primary?'#fff':'#4b4f56';x.fillText(label,a+18,b+30);return w}
+function photo(x,a,b,w,h,seed){
+ const s=document.createElement('canvas');s.width=48;s.height=36;const q=s.getContext('2d');
+ let r=seed*9301+49297;const rnd=()=>((r=(r*9301+49297)%233280)/233280);
+ const g=q.createLinearGradient(0,0,0,36);g.addColorStop(0,`hsl(${220+rnd()*60},30%,${18+rnd()*14}%)`);g.addColorStop(1,`hsl(${20+rnd()*30},45%,${30+rnd()*15}%)`);q.fillStyle=g;q.fillRect(0,0,48,36);
+ for(let i=0;i<5;i++){const cx=6+rnd()*36,cy=14+rnd()*10;q.fillStyle=`hsl(${rnd()*360},40%,${55+rnd()*20}%)`;q.beginPath();q.arc(cx,cy,3+rnd()*2,0,7);q.fill();q.fillStyle=`hsl(${rnd()*360},50%,${35+rnd()*20}%)`;q.fillRect(cx-4,cy+4,8,14)}
+ const gl=q.createRadialGradient(10+rnd()*28,8,0,24,10,26);gl.addColorStop(0,'#fff8');gl.addColorStop(1,'#fff0');q.fillStyle=gl;q.fillRect(0,0,48,36);
+ x.imageSmoothingEnabled=false;x.drawImage(s,a,b,w,h);x.imageSmoothingEnabled=true;
+ x.fillStyle='#ff9a2e';x.font=F('bold',18);x.fillText(`'0${6+seed%4} ${1+seed%12}/${10+seed%18}`,a+w-110,b+h-14)}
+
+const AF=(w,s)=>`${w} ${s}px "Noto Sans Arabic", Tahoma, sans-serif`;
+const arNum=n=>n.toLocaleString('ar-EG');
+function makeCardAr(it,seed){
+ const m=document.createElement('canvas').getContext('2d');
+ const badge=it.k==='n'||it.k==='b', av=!badge&&it.k!=='g';
+ const inset=av?100:badge?88:0, tw=CW-2*P-inset, R0=CW-P-inset, top=it.k==='g'?56+P:P;
+ const rows=[];
+ const add=(t,w,s,col)=>{m.font=AF(w,s);lines(m,t,tw).forEach(l=>rows.push({l,w,s,col}))};
+ if(it.n)add(it.k==='w'?it.n+' ◂ حائطك':it.n,'bold',26,DENIM);
+ if(it.k==='p')add('نكزك.','normal',26,TXT);
+ else if(it.k==='f')add('بدو يكون صديقك · ١٧ صديق مشترك','normal',22,GRAY);
+ if(it.t)add(it.k==='w'?'«'+it.t+'»':it.t,it.k==='b'||it.k==='g'?'bold':'normal',it.k==='b'?32:it.k==='g'?28:26,it.k==='b'?DENIM:TXT);
+ if(it.m)add(it.m,'normal',22,GRAY);
+ const btn=it.k==='p'?['رد النكزة','إزالة']:it.k==='f'?['تأكيد','ليس الآن']:it.k==='g'?['انضم للمجموعة']:null;
+ const meta=it.k==='s'||it.k==='w';
+ let h=top+rows.reduce((a,r)=>a+r.s*1.55,0)+(meta?36:0)+(btn?64:0);
+ h=Math.max(h,top+(av?80:64))+P;
+ const c=document.createElement('canvas');c.width=CW;c.height=h;const x=c.getContext('2d');
+ rr(x,1,1,CW-2,h-2,3);x.fillStyle='#fffdf8';x.fill();x.save();x.clip();
+ x.textAlign='right';x.direction='rtl';
+ if(it.k==='g'){x.fillStyle=DENIM;x.fillRect(0,0,CW,56);x.fillStyle='#fff';x.font=AF('bold',22);x.fillText('دعوة إلى مجموعة',CW-P,37)}
+ if(av)avatar(x,CW-P-80,P,80,seed);
+ if(badge){x.fillStyle=RED;x.beginPath();x.arc(CW-P-32,P+32,32,0,7);x.fill();x.fillStyle='#fff';x.font=AF('bold',28);x.textAlign='center';x.fillText(arNum(it.c),CW-P-32,P+42);x.textAlign='right'}
+ let y=top;
+ rows.forEach(r=>{y+=r.s*1.55;x.font=AF(r.w,r.s);x.fillStyle=r.col;x.fillText(r.l,R0,y-r.s*.45)});
+ if(meta){y+=36;x.font=AF('normal',20);x.fillStyle=GRAY;x.fillText(`منذ ${arNum(2+seed%9)} ساعات · تعليق · أعجبني`,R0,y-8)}
+ if(btn){let bx=R0;btn.forEach((l,i)=>{x.textAlign='left';x.direction='ltr';x.font=AF('bold',22);const w=x.measureText(l).width+36;
+  rr(x,bx-w,y+14,w,44,4);x.fillStyle=i?'#f2f3f5':DENIM;x.fill();x.strokeStyle=i?'#c4cde0':'#29447e';x.lineWidth=2;x.stroke();
+  x.fillStyle=i?'#4b4f56':'#fff';x.fillText(l,bx-w+18,y+44);bx-=w+12})}
+ x.restore();x.strokeStyle='#c4cde0';x.lineWidth=3;rr(x,1.5,1.5,CW-3,h-3,10);x.stroke();
+ return c;
+}
+function makeCard(it,seed){
+ if(it.ar)return makeCardAr(it,seed);
+ if(it.k==='cb')return chatBubble(it);
+ if(it.k==='note')return noteCard(it);
+ const c=document.createElement('canvas');c.width=CW;c.height=1000;const x=c.getContext('2d');
+ const IW=CW-P*2;let y=P;const body=[];
+ const draw=[];
+ if(it.k==='s'||it.k==='w'||it.k==='l'){
+  x.font=F('bold',26);const nameW=x.measureText(it.n).width;
+  const tx=P+96, tw=CW-tx-P;
+  draw.push(()=>it.n==='Guest'&&guestImg?x.drawImage(guestImg,P,P,80,80):avatar(x,P,P,80,seed));
+  let txt=it.k==='w'?it.n+' ▸ '+(it.to||'your wall'):it.n;
+  x.font=F('bold',26);let ls=lines(x,txt,tw);
+  ls.forEach((l,i)=>draw.push(((l,yy)=>()=>{x.font=F('bold',26);x.fillStyle=DENIM;x.fillText(l,tx,yy)})(l,y+28+i*34)));
+  let yy=y+28+ls.length*34+4;
+  if(it.k==='s'&&ls.length===1&&nameW<tw*.5){yy-=34;x.font=F('normal',26);const first=lines(x,it.t,tw-nameW-10);const rest=lines(x,it.t.slice(first[0].length).trim()||'',tw);draw.push(((yy0)=>()=>{x.font=F('normal',26);x.fillStyle=TXT;x.fillText(first[0],tx+nameW+8,yy0)})(yy));yy+=34;if(rest[0])rest.forEach(l=>{draw.push(((l,yy0)=>()=>{x.font=F('normal',26);x.fillStyle=TXT;x.fillText(l,tx,yy0)})(l,yy));yy+=34})}
+  else{x.font=F('normal',26);const tl=lines(x,it.k==='w'?'“'+it.t+'”':it.t,tw);tl.forEach(l=>{draw.push(((l,yy0)=>()=>{x.font=F('normal',26);x.fillStyle=TXT;x.fillText(l,tx,yy0)})(l,yy));yy+=34})}
+  yy=Math.max(yy,P+80)+14;
+  draw.push(((yy0)=>()=>{x.font=F('normal',20);x.fillStyle=GRAY;x.fillText(`${2+seed%9} hours ago · Comment · Like`,tx,yy0)})(yy+6));
+  y=yy+28;
+  if(it.cm){it.cm.forEach(([cn,ct])=>{x.font=F('bold',22);const nw=x.measureText(cn).width;x.font=F('normal',22);const cl=lines(x,ct,tw-24-nw-8);
+   const top=y-6,hh=cl.length*28+16;
+   draw.push(()=>{x.fillStyle='#eef0f4';x.fillRect(tx,top,tw,hh-2);x.font=F('bold',22);x.fillStyle=DENIM;x.fillText(cn,tx+12,top+28);x.font=F('normal',22);x.fillStyle=TXT;cl.forEach((l,i)=>x.fillText(l,tx+12+nw+8,top+28+i*28))});
+   y+=hh});y+=8}
+ }else if(it.k==='p'){
+  draw.push(()=>avatar(x,P,P,80,seed));
+  draw.push(()=>{x.font=F('bold',30);x.fillStyle=DENIM;x.fillText(it.n,P+100,P+36);x.font=F('normal',26);x.fillStyle=TXT;x.fillText(it.n==='You'?'poked yourself. it happens.':'poked you.',P+100,P+72)});
+  draw.push(()=>{const w=button(x,P+100,P+96,'Poke back',true);button(x,P+112+w,P+96,'Remove',false)});
+  y=P+96+44+P;
+ }else if(it.k==='n'||it.k==='b'){
+  draw.push(()=>{const r=32;x.fillStyle=RED;x.beginPath();x.arc(P+r,P+r,r,0,7);x.fill();x.fillStyle='#fff';x.font=F('bold',30);const s=String(it.c);x.fillText(s,P+r-x.measureText(s).width/2,P+r+11)});
+  x.font=F(it.k==='b'?'bold':'normal',it.k==='b'?34:26);const tl=lines(x,it.t,IW-90);
+  tl.forEach((l,i)=>draw.push(()=>{x.font=F(it.k==='b'?'bold':'normal',it.k==='b'?34:26);x.fillStyle=it.k==='b'?DENIM:TXT;x.fillText(l,P+88,P+30+i*38)}));
+  let yy=P+30+tl.length*38;
+  if(it.k==='b'){draw.push(()=>{x.font=F('normal',22);x.fillStyle=GRAY;x.fillText(it.c>1?`${it.c} friends wrote on your wall`:'a memory is waiting',P+88,yy+2)});yy+=30}
+  y=Math.max(yy,P+64)+P;
+ }else if(it.k==='ph'){
+  draw.push(()=>avatar(x,P,P,56,seed));
+  x.font=F('normal',22);const tl=lines(x,it.n+' '+it.t,IW-72);
+  tl.forEach((l,i)=>draw.push(()=>{x.font=F(i===0?'bold':'normal',22);x.fillStyle=i===0?DENIM:TXT;x.fillText(l,P+72,P+22+i*28)}));
+  const py=Math.max(P+64,P+tl.length*28+10)+8,ph=IW*.72;
+  draw.push(()=>photo(x,P,py,IW,ph,seed));
+  y=py+ph+P;
+ }else if(it.k==='g'){
+  draw.push(()=>{x.fillStyle=DENIM;x.fillRect(0,0,CW,56);x.fillStyle='#fff';x.font=F('bold',22);x.fillText('Group invitation',P,36)});
+  x.font=F('bold',28);const tl=lines(x,it.t,IW);
+  tl.forEach((l,i)=>draw.push(()=>{x.font=F('bold',28);x.fillStyle=TXT;x.fillText(l,P,56+P+22+i*36)}));
+  const yy=56+P+22+tl.length*36;
+  draw.push(()=>{x.font=F('normal',22);x.fillStyle=GRAY;x.fillText(it.m,P,yy);button(x,P,yy+20,'Join group',true)});
+  y=yy+20+44+P;
+ }else if(it.k==='gm'){
+  draw.push(()=>gameIcon(x,P,P,80,it.g));
+  const tx=P+100,tw=CW-tx-P;
+  draw.push(()=>{x.font=F('bold',20);x.fillStyle=GRAY;x.fillText(it.app+' · request',tx,P+22)});
+  x.font=F('normal',25);const tl=lines(x,it.t,tw);
+  tl.forEach((l,i)=>draw.push(()=>{x.font=F('normal',25);x.fillStyle=TXT;x.fillText(l,tx,P+58+i*32)}));
+  const yy=P+58+tl.length*32-12;
+  draw.push(()=>{const w=button(x,tx,yy,it.b,true);button(x,tx+w+12,yy,'Ignore',false)});
+  y=Math.max(yy+44,P+80)+P;
+ }else if(it.k==='song'){
+  draw.push(()=>avatar(x,P,P,64,seed));
+  const tx=P+80,tw=CW-tx-P;
+  draw.push(()=>{x.font=F('bold',24);x.fillStyle=DENIM;x.fillText(it.n,tx,P+26);const nw=x.measureText(it.n+' ').width;x.font=F('normal',24);x.fillStyle=TXT;x.fillText('posted a song.',tx+nw,P+26);x.fillText(it.t,tx,P+58)});
+  const by=P+84,bh=150;
+  draw.push(()=>{x.fillStyle='#f7f7f7';x.fillRect(tx,by,tw,bh);x.strokeStyle='#d8dfea';x.lineWidth=2;x.strokeRect(tx,by,tw,bh);
+   const g=x.createLinearGradient(tx,by,tx+180,by+bh);g.addColorStop(0,`hsl(${seed*47%360},45%,32%)`);g.addColorStop(1,`hsl(${(seed*47+60)%360},50%,18%)`);x.fillStyle=g;x.fillRect(tx+10,by+10,180,bh-20);
+   x.fillStyle='#0009';x.beginPath();x.arc(tx+100,by+bh/2,26,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.moveTo(tx+92,by+bh/2-14);x.lineTo(tx+114,by+bh/2);x.lineTo(tx+92,by+bh/2+14);x.fill();
+   const ax=tx+206,aw=tw-216;x.font=F('bold',23);x.fillStyle=DENIM;const tl=lines(x,it.a+' - '+it.s,aw);tl.slice(0,3).forEach((l,i)=>x.fillText(l,ax,by+36+i*30));
+   x.font=F('normal',20);x.fillStyle=GRAY;x.fillText('www.youtube.com',ax,by+36+Math.min(3,tl.length)*30+4);x.fillStyle=DENIM;x.fillText('▶ Tap to play',ax,by+bh-16)});
+  y=by+bh+16;
+  draw.push(()=>{x.font=F('normal',20);x.fillStyle=GRAY;x.fillText(`${2+seed%9} hours ago · Comment · Like · Share`,tx,y+14)});
+  y+=24+P;
+ }else if(it.k==='ev'){
+  draw.push(()=>{x.fillStyle='#eef2f9';x.fillRect(0,0,CW,170);x.fillStyle='#fff';x.beginPath();x.arc(CW/2,110,62,0,7);x.fill();x.strokeStyle='#d8dfea';x.lineWidth=3;x.stroke();evIcon(x,CW/2,110,it.g);
+   x.textAlign='center';x.font=F('bold',34);x.fillStyle=TXT;x.fillText(it.t,CW/2,224);x.font=F('normal',24);x.fillStyle=DENIM;x.fillText(it.n,CW/2,262);
+   x.font=F('normal',20);x.fillStyle=GRAY;x.fillText(it.m,CW/2,296);x.textAlign='left'});
+  y=320;
+ }else if(it.k==='pol'){
+  const ph=IW*.86;draw.push(()=>{it.img?x.drawImage(it.img,P,P,IW,ph):photo(x,P,P,IW,ph,seed+7);x.font=F('italic',34);x.fillStyle='#3a3a3a';x.textAlign='center';x.fillText(it.t,CW/2,P+ph+62);x.textAlign='left'});
+  y=P+ph+96;
+ }else if(it.k==='tf'){
+  draw.push(()=>{x.fillStyle='#d8dfea';x.fillRect(0,0,CW,56);x.fillStyle=DENIM;x.font=F('bold',22);x.fillText('Top Friends',P,36);x.fillStyle=GRAY;x.font=F('normal',20);x.fillText('8 of 8',CW-P-60,36)});
+  const cw=IW/4;it.n.forEach((nm,i)=>draw.push(()=>{const cx=P+(i%4)*cw,cy=56+20+Math.floor(i/4)*150;avatar(x,cx+(cw-100)/2,cy,100,i+seed);x.font=F('normal',22);x.fillStyle=DENIM;x.textAlign='center';x.fillText(nm,cx+cw/2,cy+130);x.textAlign='left'}));
+  y=56+20+300+10;
+ }else if(it.k==='info'){
+  draw.push(()=>{x.fillStyle='#d8dfea';x.fillRect(0,0,CW,56);x.fillStyle=DENIM;x.font=F('bold',22);x.fillText('Information',P,36)});
+  let yy=56+P+6;const lw=210;
+  it.rows.forEach(([a,b])=>{x.font=F('normal',22);const vl=lines(x,b,CW-P-lw-16);const y0=yy;
+   draw.push(()=>{x.font=F('bold',20);x.fillStyle=GRAY;x.textAlign='right';x.fillText(a+':',P+lw-10,y0);x.textAlign='left';x.font=F('normal',22);x.fillStyle=TXT;vl.forEach((l,i)=>x.fillText(l,P+lw+6,y0+i*30))});
+   yy+=vl.length*30+14});
+  y=yy+P-14;
+ }else if(it.k==='gift'){
+  draw.push(()=>{rr(x,P,P,120,120,10);x.fillStyle='#fff3e0';x.fill();giftIcon(x,P+60,P+60,it.g)});
+  const tx=P+144,tw=CW-tx-P;x.font=F('normal',25);const tl=lines(x,it.t,tw);
+  draw.push(()=>{x.font=F('bold',26);x.fillStyle=DENIM;x.fillText(it.n,tx,P+30);x.font=F('normal',25);x.fillStyle=TXT;tl.forEach((l,i)=>x.fillText(l,tx,P+66+i*32));x.font=F('normal',20);x.fillStyle=GRAY;x.fillText('Gifts · Send one back',tx,P+66+tl.length*32+6)});
+  y=Math.max(P+120,P+66+tl.length*32+6)+P;
+ }else if(it.k==='rel'){
+  draw.push(()=>heart(x,P+40,P+40,it.br));
+  const tx=P+100,tw=CW-tx-P;x.font=F('normal',25);const tl=lines(x,it.n+' '+it.t,tw);
+  draw.push(()=>{tl.forEach((l,i)=>{if(i===0){x.font=F('bold',25);x.fillStyle=DENIM;x.fillText(it.n,tx,P+30);const nw=x.measureText(it.n+' ').width;x.font=F('normal',25);x.fillStyle=TXT;x.fillText(l.slice(it.n.length+1),tx+nw,P+30)}else{x.font=F('normal',25);x.fillStyle=TXT;x.fillText(l,tx,P+30+i*32)}});
+   x.font=F('normal',20);x.fillStyle=GRAY;x.fillText(`${it.c} comments · ${it.br?'1 person likes this':'47 people like this'}`,tx,P+30+tl.length*32+10)});
+  y=Math.max(P+84,P+30+tl.length*32+10)+P;
+ }else if(it.k==='f'){
+  draw.push(()=>avatar(x,P,P,96,seed));
+  draw.push(()=>{x.font=F('bold',28);x.fillStyle=DENIM;x.fillText(it.n,P+116,P+34);x.font=F('normal',22);x.fillStyle=GRAY;x.fillText('wants to be your friend · 17 mutual',P+116,P+66);const w=button(x,P+116,P+84,'Confirm',true);button(x,P+128+w,P+84,'Not now',false)});
+  y=P+128+P;
+ }
+ const out=document.createElement('canvas');out.width=CW;out.height=y;const o=out.getContext('2d');
+ const rad=3;rr(o,1,1,CW-2,y-2,rad);o.fillStyle=it.k==='pol'?'#fbf8f0':'#fffdf8';o.fill();
+ o.save();o.clip();
+ o.drawImage(drawAll(),0,0);
+ o.restore();
+ o.strokeStyle=it.k==='pol'?'#d9d4c7':'#bdc7d8';o.lineWidth=3;rr(o,1.5,1.5,CW-3,y-3,rad);o.stroke();
+ function drawAll(){x.clearRect(0,0,CW,1000);draw.forEach(f=>f());return c}
+ return out;
+}
+function noteCard(it){
+ const c=document.createElement('canvas'),x=c.getContext('2d');c.width=480;const ar=/[\u0600-\u06FF]/.test(it.t);
+ const HF=s=>`${s}px "Segoe Print","Bradley Hand","Comic Sans MS","Noto Sans Arabic",cursive`;
+ x.font=HF(30);const tl=lines(x,it.t,480-70);const h=Math.max(300,60+tl.length*44+80);c.height=h;
+ x.fillStyle='#fff6b8';x.fillRect(0,14,480,h-14);x.fillStyle='#f1e08a';x.fillRect(0,h-22,480,22);
+ x.fillStyle='#ffffff99';x.save();x.translate(240,18);x.rotate(-.04);x.fillRect(-70,-16,140,32);x.restore();
+ x.fillStyle='#3a3220';x.font=HF(30);x.direction=ar?'rtl':'ltr';x.textAlign=ar?'right':'left';
+ tl.forEach((l,i)=>x.fillText(l,ar?445:35,78+i*44));
+ x.direction='ltr';x.textAlign='left';x.font=F('normal',22);x.fillStyle='#7a6a40';
+ x.fillText(`— ${it.n||'a visitor'}${it.y?(it.y==2005?', since before 2006':it.y==2016?', joined after 2015':', since '+it.y):''} · ${it.sample?'sample':'visitor'}`,35,h-40);
+ return c}
+function chatBubble(it){
+ const c=document.createElement('canvas'),x=c.getContext('2d');c.width=560;
+ x.font=F('normal',28);const tl=lines(x,it.t,560-80);const h=40+tl.length*38+30+34;c.height=h;
+ x.font=F('bold',20);x.fillStyle='#ffffffcc';rr(x,6,0,x.measureText(it.n).width+24,32,16);x.fill();x.fillStyle=DENIM;x.fillText(it.n,18,23);
+ const by=40,bh=tl.length*38+30;rr(x,4,by,552,bh,26);x.fillStyle='#fff';x.fill();
+ x.beginPath();x.moveTo(40,by+bh-2);x.lineTo(28,by+bh+28);x.lineTo(70,by+bh-2);x.fill();
+ x.strokeStyle='#c4cde0';x.lineWidth=2;rr(x,4,by,552,bh,26);x.stroke();
+ x.fillStyle=TXT;x.font=F('normal',28);tl.forEach((l,i)=>x.fillText(l,32,by+44+i*38));
+ return c}
+function giftIcon(x,cx,cy,g){const o=()=>x.beginPath();
+ if(g==='cupcake'){x.fillStyle='#c98b5a';o();x.moveTo(cx-26,cy);x.lineTo(cx+26,cy);x.lineTo(cx+18,cy+34);x.lineTo(cx-18,cy+34);x.fill();x.fillStyle='#f8bbd0';o();x.arc(cx,cy-2,28,Math.PI,0);x.fill();o();x.arc(cx,cy-24,10,0,7);x.fill();x.fillStyle='#e53935';o();x.arc(cx,cy-36,7,0,7);x.fill()}
+ if(g==='flower'){x.strokeStyle='#43a047';x.lineWidth=5;o();x.moveTo(cx,cy);x.lineTo(cx,cy+40);x.stroke();x.fillStyle='#ffb74d';for(let i=0;i<6;i++){o();x.arc(cx+Math.cos(i)*16,cy-10+Math.sin(i)*16,11,0,7);x.fill()}x.fillStyle='#8d4b2a';o();x.arc(cx,cy-10,9,0,7);x.fill()}
+ if(g==='balloon'){x.strokeStyle='#888';x.lineWidth=2;o();x.moveTo(cx,cy+16);x.quadraticCurveTo(cx-10,cy+32,cx,cy+44);x.stroke();x.fillStyle='#4aa3df';o();x.ellipse(cx,cy-10,24,28,0,0,7);x.fill();x.fillStyle='#fff6';o();x.ellipse(cx-8,cy-20,6,10,-.4,0,7);x.fill()}}
+function evIcon(x,cx,cy,g){x.fillStyle=DENIM;x.strokeStyle=DENIM;x.lineWidth=5;x.lineCap='round';const o=()=>x.beginPath();
+ if(g==='cap'){o();x.moveTo(cx-40,cy-6);x.lineTo(cx,cy-24);x.lineTo(cx+40,cy-6);x.lineTo(cx,cy+12);x.closePath();x.fill();o();x.moveTo(cx-22,cy+4);x.lineTo(cx-22,cy+20);x.quadraticCurveTo(cx,cy+32,cx+22,cy+20);x.lineTo(cx+22,cy+4);x.fill();o();x.moveTo(cx+34,cy-4);x.lineTo(cx+34,cy+22);x.stroke()}
+ if(g==='plane'){x.save();x.translate(cx,cy);x.rotate(-.5);o();x.ellipse(0,0,40,8,0,0,7);x.fill();o();x.moveTo(-6,0);x.lineTo(-20,-34);x.lineTo(-8,-34);x.lineTo(14,0);x.lineTo(-8,34);x.lineTo(-20,34);x.closePath();x.fill();o();x.moveTo(-30,0);x.lineTo(-40,-16);x.lineTo(-34,-16);x.lineTo(-24,0);x.lineTo(-34,16);x.lineTo(-40,16);x.closePath();x.fill();x.restore()}
+ if(g==='ring'){x.strokeStyle='#d4a24c';x.lineWidth=7;o();x.arc(cx,cy+10,24,0,7);x.stroke();x.fillStyle='#9fd3f0';o();x.moveTo(cx,cy-40);x.lineTo(cx+14,cy-26);x.lineTo(cx,cy-12);x.lineTo(cx-14,cy-26);x.closePath();x.fill()}}
+function heart(x,cx,cy,br){x.fillStyle=br?'#9e9e9e':'#e53935';x.beginPath();x.moveTo(cx,cy+28);x.bezierCurveTo(cx-44,cy,cx-30,cy-34,cx,cy-14);x.bezierCurveTo(cx+30,cy-34,cx+44,cy,cx,cy+28);x.fill();
+ if(br){x.strokeStyle='#fff';x.lineWidth=4;x.beginPath();x.moveTo(cx,cy-14);x.lineTo(cx-7,cy);x.lineTo(cx+6,cy+8);x.lineTo(cx,cy+26);x.stroke()}}
+function gameIcon(x,a,b,s,g){
+ const C={farm:'#8bc34a',pet:'#f8bbd0',mafia:'#3a3a3a',poker:'#1e7a46',gem:'#3a2a6b',cafe:'#a1673f',city:'#4aa3df',resto:'#ffd54f'};
+ rr(x,a,b,s,s,14);x.fillStyle=C[g];x.fill();
+ const cx=a+s/2,cy=b+s/2,o=()=>x.beginPath();x.lineWidth=3;
+ if(g==='farm'){x.fillStyle='#c62828';o();x.moveTo(cx-24,cy+24);x.lineTo(cx-24,cy-2);x.lineTo(cx,cy-24);x.lineTo(cx+24,cy-2);x.lineTo(cx+24,cy+24);x.fill();
+  x.strokeStyle='#fff';x.strokeRect(cx-9,cy+4,18,20);o();x.moveTo(cx-9,cy+4);x.lineTo(cx+9,cy+24);x.moveTo(cx+9,cy+4);x.lineTo(cx-9,cy+24);x.stroke()}
+ if(g==='pet'){x.fillStyle='#c2185b';o();x.ellipse(cx,cy+10,15,12,0,0,7);x.fill();[[-17,-6],[-6,-16],[6,-16],[17,-6]].forEach(([dx,dy])=>{o();x.arc(cx+dx,cy+dy,6,0,7);x.fill()})}
+ if(g==='mafia'){x.fillStyle='#ddd';o();x.ellipse(cx,cy+12,30,8,0,0,7);x.fill();rr(x,cx-17,cy-16,34,28,8);x.fill();x.fillStyle='#c62828';x.fillRect(cx-17,cy+2,34,6)}
+ if(g==='poker'){x.fillStyle='#e53935';o();x.arc(cx,cy,25,0,7);x.fill();x.strokeStyle='#fff';x.setLineDash([7,6]);o();x.arc(cx,cy,19,0,7);x.stroke();x.setLineDash([]);x.fillStyle='#fff';o();x.arc(cx,cy,10,0,7);x.fill()}
+ if(g==='gem'){x.fillStyle='#4dd0e1';o();x.moveTo(cx,cy-24);x.lineTo(cx+22,cy-4);x.lineTo(cx,cy+24);x.lineTo(cx-22,cy-4);x.fill();x.fillStyle='#b2ebf2';o();x.moveTo(cx,cy-24);x.lineTo(cx+22,cy-4);x.lineTo(cx,cy-4);x.fill()}
+ if(g==='cafe'){x.fillStyle='#fff';rr(x,cx-18,cy-6,30,26,5);x.fill();x.strokeStyle='#fff';o();x.arc(cx+14,cy+6,7,-1.4,1.4);x.stroke();o();x.moveTo(cx-8,cy-12);x.quadraticCurveTo(cx-14,cy-18,cx-8,cy-24);x.moveTo(cx+2,cy-12);x.quadraticCurveTo(cx-4,cy-18,cx+2,cy-24);x.stroke()}
+ if(g==='city'){x.fillStyle='#fff';[[-24,-4,14,28],[-8,-20,16,44],[10,-10,14,34]].forEach(([dx,dy,w,h])=>x.fillRect(cx+dx,cy+dy,w,h));x.fillStyle='#4aa3df';for(let i=0;i<4;i++)x.fillRect(cx-4,cy-15+i*9,8,5)}
+ if(g==='resto'){x.fillStyle='#e53935';o();x.arc(cx,cy+4,21,0,7);x.fill();x.fillStyle='#43a047';o();x.ellipse(cx,cy-16,12,5,0,0,7);x.fill();x.fillStyle='#fff8';o();x.ellipse(cx-8,cy-4,5,8,-.5,0,7);x.fill()}
+}
+function manifesto(){const c=document.createElement('canvas');c.width=2048;c.height=1040;const x=c.getContext('2d');x.scale(2,2);
+ x.fillStyle=DENIM;x.font=F('bold',110);x.fillText('night all.',24,140);
+ x.font=F('normal',40);x.fillStyle='#4b4f56';x.fillText('back when the feed was just your friends.',28,250);
+ x.font=F('normal',32);x.fillStyle='#90949c';x.fillText('Guest is offline.',28,330);return c}
+function yearLabel(yr){const c=document.createElement('canvas');c.width=512;c.height=200;const x=c.getContext('2d');x.font=F('bold',170);x.fillStyle=DENIM;x.fillText(String(yr),10,160);return c}
+
+// scene
+const cv=document.getElementById('scene');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:false});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+const S=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(60,1,.1,200);
+const fogC=new THREE.Color();
+S.fog=new THREE.Fog(fogC,8,55);
+const PAL={l:['#f4efe6','#f5eee2','#f7e9d8','#f6e4d9','#f1e2da','#ece0de','#e7dde2'].map(c=>new THREE.Color(c)),d:['#17130f','#16140f','#1c150e','#1c1211','#181217','#151222','#0e0d17'].map(c=>new THREE.Color(c))};
+let dark=false;
+function applyTheme(){fogC.setStyle(getComputedStyle(document.body).backgroundColor);dark=(fogC.r+fogC.g+fogC.b)/3<.4;S.fog.color.copy(fogC);R.setClearColor(fogC)}
+const HR=new Date().getHours(),NIGHT=HR>=21||HR<6?1:HR>=19||HR<7?.5:0,NIGHTC=new THREE.Color('#3b3040');
+if(NIGHT)document.documentElement.classList.add('late');
+function grade(f){const p=dark?PAL.d:PAL.l,i=Math.max(0,Math.min(p.length-1.001,f)),a=Math.floor(i);fogC.copy(p[a]).lerp(p[Math.min(p.length-1,a+1)],i-a);if(!dark&&NIGHT)fogC.lerp(NIGHTC,.32*NIGHT);S.fog.color.copy(fogC);R.setClearColor(fogC)}
+applyTheme();
+const themeObs=new MutationObserver(applyTheme);themeObs.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',applyTheme);
+
+const meshes=[],deco=[];let seed=1,sun=null;
+function addCard(it,pos,eraIdx){
+ const cnv=makeCard(it,seed++);const tex=new THREE.CanvasTexture(cnv);tex.anisotropy=4;
+ const w=SZ[it.k]||3.4,h=w*cnv.height/cnv.width;
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide}));
+ m.position.copy(pos);m.userData={base:pos.clone(),ph:Math.random()*6.28,spin:0,it,tilt:(Math.random()-.5)*.25};
+ if(it.k==='pol')m.userData.tilt*=2.2;
+ m.rotation.z=m.userData.tilt*.4;S.add(m);meshes.push(m);return m}
+
+const L=ERAS.length*SPAN;
+function buildCards(){ERAS.forEach((e,ei)=>{
+ const z0=-ei*SPAN;
+ const yl=new THREE.Mesh(new THREE.PlaneGeometry(6,2.35),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(yearLabel(e.y)),transparent:true,opacity:.22,depthWrite:false}));
+ yl.position.set(ei%2?2.5:-2.5,3.2,z0-4);S.add(yl);
+ const quiet=false;
+ const list=quiet?e.items.filter((it,i)=>it.story||it.k==='song'||it.k==='ev'||i%3===0):e.items;
+ {const pref=['gm','song','g','pol','tf','rel','gift','info','l','n'],got=new Set();for(const k of pref){if(got.size>=3)break;const it=list.find(x=>x.k===k&&!x.ar);if(it){it.beat=1;got.add(k)}}}
+ list.forEach((it,i)=>{
+  const side=i%2?1:-1,zz=z0-10-i*(SPAN-14)/list.length;
+  if(it.beat){const m=addCard(it,new THREE.Vector3(side*1.4,(Math.random()-.4)*1.2,zz),ei);m.userData.key=1;return}
+  const p=new THREE.Vector3(side*(1.8+Math.random()*(i%3?3:7.5)),(Math.random()-.45)*(i%4?3:6.5),zz);
+  addCard(it,p,ei)})});
+ const mf=new THREE.Mesh(new THREE.PlaneGeometry(8,4.06),new THREE.MeshBasicMaterial({map:(()=>{const t=new THREE.CanvasTexture(manifesto());t.anisotropy=R.capabilities.getMaxAnisotropy();return t})(),transparent:true,depthWrite:false,fog:false}));
+ mf.position.set(0,.4,-L-6);S.add(mf);
+ {const c=document.createElement('canvas');c.width=2048;c.height=256;const x=c.getContext('2d');x.scale(2,2);x.font=F('bold',64);x.fillStyle='#8a6d1f';x.textAlign='center';x.fillText(NOTES_API.shared?'Left by real visitors':'Notes from visitors',512,88);
+  const hm=new THREE.Mesh(new THREE.PlaneGeometry(6,.75),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,fog:false}));hm.position.set(0,3.6,-L-6);S.add(hm)}
+ setTimeout(()=>loadNotes(),0);
+ {const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');const g=x.createRadialGradient(128,128,0,128,128,128);g.addColorStop(0,'#ffd9a0cc');g.addColorStop(.35,'#ffc98055');g.addColorStop(1,'#ffc98000');x.fillStyle=g;x.fillRect(0,0,256,256);
+  sun=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,fog:false,opacity:.85}));sun.scale.setScalar(34);S.add(sun)}
+ document.getElementById('load').remove();wallReady()}
+Promise.race([Promise.all([document.fonts.load(AF('normal',26),'عربي'),document.fonts.load(AF('bold',26),'عربي')]),new Promise(r=>setTimeout(r,2500))]).catch(()=>{}).then(buildCards);
+
+// dust
+{const n=500,g=new THREE.BufferGeometry(),a=new Float32Array(n*3);
+ for(let i=0;i<n;i++){a[i*3]=(Math.random()-.5)*30;a[i*3+1]=(Math.random()-.5)*16;a[i*3+2]=10-Math.random()*(L+30)}
+ g.setAttribute('position',new THREE.BufferAttribute(a,3));
+ S.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xe0a868,size:.07,transparent:true,opacity:.6})))}
+{const mk=(fn)=>{const c=document.createElement('canvas');c.width=c.height=128;fn(c.getContext('2d'));return new THREE.CanvasTexture(c)};
+ const tx=[mk(x=>{x.fillStyle=RED;x.beginPath();x.arc(64,64,56,0,7);x.fill();x.fillStyle='#fff';x.font=F('bold',64);x.textAlign='center';x.fillText(String(1+Math.floor(Math.random()*9)),64,86)}),
+  mk(x=>heart(x,64,60,0)),mk(x=>giftIcon(x,64,64,'balloon'))];
+ for(let i=0;i<46;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx[i%tx.length],transparent:true,opacity:.75,depthWrite:false}));
+  sp.position.set((Math.random()-.5)*18,(Math.random()-.5)*9,8-Math.random()*(L+10));sp.scale.setScalar(.35+Math.random()*.3);sp.userData.ph=Math.random()*6;S.add(sp);deco.push(sp)}}
+
+// travel
+let prog=0,target=0,lastUser=-1e9;
+const ray=new THREE.Raycaster(),mv=new THREE.Vector2();
+const tk=document.getElementById('tk'),yearEl=document.getElementById('year'),yearsNav=document.getElementById('years');
+yearsNav.innerHTML=ERAS.map((e,i)=>`<button type="button" data-i="${i}">${e.y}</button>`).join('');
+yearsNav.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;tx=0;ty=0;target=Math.min(1,(+b.dataset.i*SPAN+14)/L);lastUser=performance.now()});
+const clamp=v=>Math.max(0,Math.min(1,v));
+addEventListener('wheel',e=>{if(e.target.closest&&e.target.closest('.side,.pop,#cp ul'))return;target=clamp(target+e.deltaY*.00025);tx=cx2(tx+e.deltaX*.01);lastUser=performance.now()},{passive:true});
+let camX=0,camY=0,tx=0,ty=0,vx=0,vy=0,lookX=0,lookY=0;
+const cx2=v=>Math.max(-9,Math.min(9,v)),cy2=v=>Math.max(-3.5,Math.min(4.5,v));
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();let hit=1;
+ if(k==='arrowup'||k==='w')target=clamp(target+.012);else if(k==='arrowdown'||k==='s')target=clamp(target-.012);
+ else if(k==='arrowleft'||k==='a')tx=cx2(tx-.8);else if(k==='arrowright'||k==='d')tx=cx2(tx+.8);
+ else if(k==='q'||k==='pageup')ty=cy2(ty+.6);else if(k==='e'||k==='pagedown')ty=cy2(ty-.6);else hit=0;
+ if(hit){e.preventDefault();lastUser=performance.now()}});
+document.querySelector('.pad').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset.mv;
+ if(d==='home'){tx=0;ty=0;return}vx=d==='left'?-1:d==='right'?1:0;vy=d==='up'?1:d==='down'?-1:0;lastUser=performance.now();b.setPointerCapture(e.pointerId)});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>document.querySelector('.pad').addEventListener(ev,()=>{vx=0;vy=0}));
+let down=null;
+cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:target,x0:tx,y0:ty,moved:0,ax:null};cv.setPointerCapture(e.pointerId)});
+let hov=null,lastHov=0;
+cv.addEventListener('pointermove',e=>{if(!down){const now=performance.now();if(now-lastHov<60)return;lastHov=now;const r=cv.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);if(e.pointerType==='mouse'){lookX=mv.x;lookY=mv.y}ray.setFromCamera(mv,cam);hov=ray.intersectObjects(meshes)[0]?.object||null;cv.style.cursor=hov?'pointer':'';return}const dy=down.y-e.clientY,dx=e.clientX-down.x;down.moved=Math.max(down.moved,Math.abs(dy),Math.abs(dx));if(!down.ax&&down.moved>8)down.ax=Math.abs(dx)>Math.abs(dy)?'x':'y';if(down.ax==='y')target=clamp(down.t+dy*.0006);else if(down.ax==='x')tx=cx2(down.x0-dx*.014);lastUser=performance.now()});
+cv.addEventListener('pointerup',e=>{if(down&&down.moved<6)poke(e);down=null});
+
+// poke
+const toastEl=document.getElementById('toast');let tt;
+function toast(s){toastEl.textContent=s;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),1600)}
+let badge=3;const badgeEl=document.getElementById('badge');
+// start screen
+let sp=4;const spEl=document.getElementById('sprog'),spT=setInterval(()=>{sp=Math.min(85,sp+Math.random()*12);spEl.style.width=sp+'%'},250);
+function wallReady(){clearInterval(spT);spEl.style.width='100%';setTimeout(()=>{const b=document.getElementById('enter');b.disabled=false;document.getElementById('stxt').textContent='Your wall is ready.';b.focus({preventScroll:true})},350)}
+{const jy=document.getElementById('joinyrs');jy.innerHTML=[['pre','Before 2009'],...[2009,2010,2011,2012,2013,2014,2015].map(y=>[y,y]),['post','After 2015']].map(([v,l])=>`<button type="button" role="radio" aria-checked="false" data-y="${v}">${l}</button>`).join('');
+ jy.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const on=b.getAttribute('aria-checked')!=='true';jy.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked','false'));b.setAttribute('aria-checked',on);const v=b.dataset.y;document.getElementById('enter').textContent=on?(v==='pre'?'Enter, starting in 2009':v==='post'?'Enter, starting in 2015':'Enter, starting in '+v):'Enter as Guest'})}
+document.getElementById('enter').addEventListener('click',()=>{setTimeout(()=>{const c=document.getElementById('coach');if(!c||!gb.hidden)return;c.hidden=false;setTimeout(()=>c.hidden=true,8000)},7000);const st=document.getElementById('start');st.classList.add('out');setTimeout(()=>st.remove(),700);
+ const sel=st.querySelector('#joinyrs [aria-checked=true]');if(sel)welcomeYear(sel.dataset.y);
+ if(NIGHT===1)setTimeout(()=>toast(`It's late. Rami Itani is still online.`),5200)});
+function welcomeYear(v){const pre=v==='pre',post=v==='post',y=pre?2009:post?2015:+v;const i=ERAS.findIndex(e=>e.y===y);if(i<0)return;ST.joined=pre?'before 2009':post?'after 2015':y;
+ target=Math.min(1,(i*SPAN+6)/L);tx=0;ty=0;lastUser=performance.now();
+ const m=addCard({k:'s',n:'Guest',t:pre?'been on here since before it was cool. finally you all joined.':post?'late to the party, but i made it. what did i miss?':'just joined. who else is here??',cm:pre?[['Lina Haddad','ok ok you were first'],['Rami Itani','respect'],['Rawan Khalil','teach us everything']]:post?[['Lina Haddad','better late than never!!'],['Rami Itani','everything. you missed everything.'],['Rawan Khalil','welcome!!']]:[['Lina Haddad','welcome!!! finally'],['Rami Itani','ahla w sahla'],['Rawan Khalil','add me!']]},new THREE.Vector3(0,.2,-i*SPAN-10),i);m.userData.tilt=.08;
+ try{document.getElementById('gby').value=pre?'2006':post?'2016':String(y)}catch(e){}
+ setTimeout(()=>{toast('Your first status is up. Your friends found you.');pop()},2600)}
+function poke(e){
+ const r=cv.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);
+ ray.setFromCamera(mv,cam);const hit=ray.intersectObjects(meshes)[0];if(!hit)return;
+ openPost(hit.object.userData.it,hit.object)}
+
+// status composer
+document.getElementById('f').addEventListener('submit',e=>{
+ e.preventDefault();const inp=document.getElementById('st');const v=inp.value.trim();if(!v){inp.focus();return}
+ const isAr=/[\u0600-\u06FF]/.test(v);
+ const m=addCard(isAr?{ar:1,k:'s',n:'ضيف',t:v}:{k:'s',n:'Guest',t:v},new THREE.Vector3(0,-.4,cam.position.z-5),0);
+ m.userData.fresh=1;inp.value='';inp.blur();toast('Status updated · just now')});
+
+const mapC=document.getElementById('map'),mx=mapC.getContext('2d');const ZW=46;
+function drawMap(z){const W=mapC.width,H=mapC.height;mx.clearRect(0,0,W,H);
+ const toX=x=>W/2+x/10*(W/2-10),toY=zz=>H-18-((z-zz)/ZW)*(H-30);
+ mx.strokeStyle='#d8dfea';mx.lineWidth=2;for(let i=-2;i<=2;i++){mx.beginPath();mx.moveTo(toX(i*4),8);mx.lineTo(toX(i*4),H-8);mx.stroke()}
+ for(const m of meshes){const dz=z-m.position.z;if(dz<-4||dz>ZW)continue;const it=m.userData.it;
+  mx.fillStyle=it.k==='song'?'#e0a050':it.k==='gm'?'#7cb342':it.k==='pol'||it.k==='ph'?'#d4a373':it.n==='Guest'?'#dd3c10':'#5b74a8';
+  mx.fillRect(toX(m.position.x)-5,toY(m.position.z)-3,10,6)}
+ const px=toX(camX),py=H-18;mx.fillStyle='#dd3c10';mx.beginPath();mx.moveTo(px,py-12);mx.lineTo(px-8,py+6);mx.lineTo(px+8,py+6);mx.fill()}
+mapC.addEventListener('pointerdown',e=>{const r=mapC.getBoundingClientRect(),W=mapC.width,H=mapC.height,px=(e.clientX-r.left)/r.width*W,py=(e.clientY-r.top)/r.height*H;
+ tx=cx2((px-W/2)/(W/2-10)*10);const dz=(H-18-py)/(H-30)*ZW;target=clamp(target+(dz-5)/L);lastUser=performance.now()});
+let mode='desk';try{mode=localStorage.getItem('wall-mode')||'desk'}catch(e){}
+const uiEl=document.getElementById('ui'),vmB=document.getElementById('vm');
+function layoutUI(){const W=innerWidth,H=innerHeight,desk=mode==='desk',sc=desk&&W<1180?W/1180:1;
+ uiEl.style.width=W/sc+'px';uiEl.style.height=H/sc+'px';uiEl.style.transform=sc<1?`scale(${sc})`:'';
+ document.documentElement.classList.toggle('desk',desk);vmB.textContent=desk?'Mobile site':'Full site';vmB.hidden=W>=1180}
+vmB.addEventListener('click',()=>{mode=mode==='desk'?'mob':'desk';try{localStorage.setItem('wall-mode',mode)}catch(e){}layoutUI()});
+function resize(){layoutUI();const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<600?72:60;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+
+let mapN=0,cur=-1,hold=0,tuck=false,t0=performance.now();
+function frame(now){
+ const t=(now-t0)/1000,xs=Math.min(1,cam.aspect*1.05);
+ if(!reduce&&lastUser<0&&now>3500){if(target>=1){hold=hold||now;if(now-hold>10000){target=0;hold=0}}else target=Math.min(1,target+.00005)}
+ prog+=(target-prog)*(reduce?1:playing?.018:.06);
+ const z=8-prog*L;
+ grade((prog*L-6)/SPAN);if(sun){sun.position.set(9,6,cam.position.z-45);sun.material.opacity=dark?.25:.85*(1-NIGHT*.75)}tk.style.width=(prog*100).toFixed(2)+'%';
+ if((prog>.012)!==tuck){tuck=!tuck;document.body.classList.toggle('tucked',tuck)}
+ for(const d of deco){d.position.y+=reduce?0:Math.sin(t*.6+d.userData.ph)*.002}
+ if(vx||vy){tx=cx2(tx+vx*.1);target=clamp(target+vy*.0012);lastUser=now}
+ const ck=playing?.025:.07;camX+=(tx-camX)*ck;camY+=(ty-camY)*ck;
+ const sw=reduce?0:1;
+ cam.position.set(camX+Math.sin(t*.13)*.4*sw,camY+Math.cos(t*.11)*.25*sw,z);
+ cam.lookAt(camX+Math.sin(t*.09)*.6*sw+lookX*.9,camY+lookY*.5,z-10);
+ if(++mapN%3===0)drawMap(z);
+ const ei=Math.max(0,Math.min(ERAS.length-1,Math.floor((prog*L-2)/SPAN+.08)));
+ if(ei!==cur){if(ei===ERAS.length-1)setTimeout(showRecap,2500);document.documentElement.dataset.era=ei<2?'a':ei<4?'b':'c';cur=ei;yearEl.textContent=ERAS[ei].y;[...yearsNav.children].forEach((b,i)=>b.setAttribute('aria-current',i===ei))}
+ for(const m of meshes){
+  const u=m.userData,b=u.base;
+  if(u.fresh){b.z-=.03;b.y+=.006;if(b.z<cam.position.z-14)u.fresh=0}
+  m.position.set(b.x*xs,b.y+(reduce?0:Math.sin(t*.7+u.ph)*.12),b.z);
+  const face=Math.atan2(cam.position.x-m.position.x,cam.position.z-m.position.z)*.6;
+  if(u.spin>0){u.spin=Math.max(0,u.spin-.02);m.rotation.y=face+(1-u.spin)*Math.PI*2*(u.spin>0?1:0);m.scale.setScalar(1+Math.sin(u.spin*Math.PI)*.15)}
+  else{m.rotation.y=face;const sc=m===hov?1.06:1;m.scale.setScalar(m.scale.x+(sc-m.scale.x)*.15)}
+  m.material.opacity=Math.max(0,Math.min(1,(cam.position.z-m.position.z-2)/3.5));
+  m.rotation.z=u.tilt*.4+(reduce?0:Math.sin(t*.5+u.ph)*.02);
+ }
+ R.render(S,cam);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+// chat bar
+const FR=[
+ {n:'Rami Itani',on:1,l:['hey! wenak?','3am fakker nrou7 3al ba7er bokra, ija?','lol ok ok','yalla bye, ra7et el kahraba']},
+ {n:'Lina Haddad',on:1,l:['hiii kifak?','chefet el sowar li nazzalton? hahaha','ok ok ma ba3mel tag','yalla bye']},
+ {n:'Rawan Khalil',on:1,l:['omg hiii','did u see what Mira changed her status to??','lol yes','brb mom needs the computer']},
+ {n:'Sara Mansour',on:0,l:['heyy sorry kont offline','chou el akhbar?','tamem','bye x']},
+ {n:'Maya Nassar',on:1,l:['heyyy','chou 3am ta3mle?','ana zah2aneh kteer','ok ttyl x']},
+ {n:'Omar Haddad',on:0,l:['yo','did u see the match?','unreal','bye']},
+ {n:'Karim Issa',on:1,l:['ahla','chefet el album el jdid?','lol mechi','salam']},
+ {n:'Hiba Mroueh',on:0,l:['hey you!','found our old album lol','we were SO young','night!']},
+ {n:'Nour Saleh',on:1,l:['3ammeh!','tagged you fi kam sura mn el 3ers','la2 ma b7ezfon lol','yalla bye']},
+ {n:'Hadi Nasr',on:1,l:['ahla!','baalbek this weekend, el jaw ktir 7elo','jib ma3ak el shabeb','yalla bye']},
+ {n:'Tarek Fares',on:0,l:['sup','saw u at the mall','why didnt u say hi','k bye']}];
+const $=i=>document.getElementById(i);
+const ct=$('ct'),cp=$('cp'),cw=$('cw'),fl=$('fl'),log=$('log'),cm=$('cm');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let open=null,typ=null;
+function renderList(){
+ const sorted=[...FR].sort((a,b)=>b.on-a.on);
+ fl.innerHTML=sorted.map(f=>`<li><button type="button" class="${f.on?'':'offline'}" data-n="${esc(f.n)}"><span class="dot${f.on?'':' off'}"></span><span dir="auto">${esc(f.n)}</span></button></li>`).join('');
+ $('cn').textContent=FR.filter(f=>f.on).length;
+ if(open){$('wd').className='dot'+(open.on?'':' off')}}
+renderList();
+ct.addEventListener('click',()=>{const o=cp.hidden;cp.hidden=!o;ct.setAttribute('aria-expanded',o)});
+$('cpx').addEventListener('click',()=>{cp.hidden=true;ct.setAttribute('aria-expanded',false)});
+$('cwx').addEventListener('click',()=>{cw.hidden=true;open=null});
+function say(t,cls){const p=document.createElement('p');p.className=cls;if(cls!=='sys'){const b=document.createElement('b');b.textContent=(cls==='me'?'Guest':open.n.split(' ')[0])+':';p.append(b)}p.append(t);log.appendChild(p);log.scrollTop=log.scrollHeight;return p}
+const OPEN={2009:[['Rami Itani','wenak? ma 3am shoufak online'],['Lina Haddad','did u study for tomorrow??']],
+ 2010:[['Nour Saleh','did u see the new FarmVille thing lol'],['Maya Nassar','chou 3am ta3mle?']],
+ 2011:[['Rami Itani','did u switch to the new profile yet?'],['Sara Mansour','did u see Mira\'s status??']],
+ 2012:[['Rami Itani','kifak? zamen ma 7kina'],['Hadi Nasr','jeye 3a Baalbek this weekend?'],['Karim Issa','chefet el album el jdid?']],
+ 2013:[['Nour Saleh','kifak? miss u guys'],['Hiba Mroueh','remember our old album?']],
+ 2014:[['Rami Itani','you still use chat here?'],['Nour Saleh','coffee this week?']],
+ 2015:[['Lina Haddad','saw our old photos on here today haha'],['Rami Itani','we were so young']]};
+let lastPing=performance.now(),touched=false;addEventListener('pointerdown',()=>touched=true,{once:true});
+const ST={likes:0,comments:0,songs:new Set(),friends:new Set(),notes:0,quiz:'',photos:0,joined:0};
+const NOTIFS=[{t:'Rami Itani commented on a status you liked.',a:()=>find('is bored'),n:1},{t:'Nour Saleh tagged you in a photo.',a:()=>find('class of 2012'),n:1},{t:'Hiba Mroueh invited you to play Pet Society.',a:()=>find('Pet Society'),n:1}];
+const nt=$('nt'),ntb=$('ntb');
+function setBadge(){badgeEl.textContent=badge;badgeEl.hidden=!badge}
+function renderNotifs(){$('ntl').replaceChildren(...NOTIFS.slice(0,20).map((x,i)=>{const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.className=x.n?'new':'old';const d=document.createElement('i');b.append(d,x.t);b.onclick=()=>{nt.hidden=true;ntb.setAttribute('aria-expanded',false);x.a&&x.a()};li.append(b);return li}))}
+function notify(t,a){NOTIFS.unshift({t,a,n:1});badge++;setBadge();if(!nt.hidden)renderNotifs()}
+ntb.addEventListener('click',e=>{e.stopPropagation();const o=nt.hidden;nt.hidden=!o;ntb.setAttribute('aria-expanded',o);if(o){renderNotifs();NOTIFS.forEach(x=>x.n=0);badge=0;setBadge()}});
+$('ntx').addEventListener('click',()=>{nt.hidden=true;ntb.setAttribute('aria-expanded',false)});
+function hhmm(){const d=new Date();return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')}
+setInterval(()=>{const now=performance.now();if(playing||!touched||!cw.hidden||!pv.hidden||now-lastPing<((cur===4||cur===5)?80000:38000))return;
+ const a=document.activeElement;if(a&&a.tagName==='INPUT')return;
+ const yr=+yearEl.textContent,opts=OPEN[yr]||OPEN[2009],[nm,msg]=opts[Math.floor(Math.random()*opts.length)];const f=FR.find(x=>x.n===nm);if(!f)return;
+ lastPing=now;ST.friends.add(f.n);f.on=1;f.ar=false;if(f.i==null)f.i=0;renderList();open=f;$('wn').textContent=f.n;$('wd').className='dot';log.innerHTML='';cw.hidden=false;
+ const tp=say(`${nm.split(' ')[0]} is typing…`,'sys');setTimeout(()=>{tp.remove();if(open===f){say(msg,'them');pop();notify(`${nm} sent you a message.`,()=>{cw.hidden=false})}},1600)},4000);
+function reply(f){
+ if(!f.on){say(f.ar?`${f.n} أوفلاين. رح توصل رسالتك بس يرجع.`:`${f.n} is offline. Your message will be sent when they sign in.`,'sys');return}
+ if(f.i>=f.l.length){f.on=0;renderList();say(f.ar?`${f.n} صار أوفلاين.`:`${f.n} went offline.`,'sys');return}
+ clearTimeout(typ);setTimeout(()=>{if(open===f)say('Seen '+hhmm(),'sys')},400);const tp=say(f.ar?`${f.n.split(' ')[0]} عم يكتب…`:`${f.n.split(' ')[0]} is typing…`,'sys');
+ typ=setTimeout(()=>{tp.remove();if(open===f){say(f.l[f.i++],'them');pop()}},900+Math.random()*1300)}
+fl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ const f=FR.find(x=>x.n===b.dataset.n);f.ar=/[\u0600-\u06FF]/.test(f.n);if(f.i==null)f.i=0;
+ open=f;$('wn').textContent=f.n;$('wd').className='dot'+(f.on?'':' off');log.innerHTML='';cw.hidden=false;
+ if(innerWidth<=640){cp.hidden=true;ct.setAttribute('aria-expanded',false)}
+ if(f.on)reply(f);else say(f.ar?`${f.n} أوفلاين.`:`${f.n} is offline.`,'sys');
+ cm.focus({preventScroll:true})});
+$('cf').addEventListener('submit',e=>{e.preventDefault();const v=cm.value.trim();if(!v||!open)return;ST.friends.add(open.n);say(v,'me');cm.value='';reply(open)});
+// guestbook ------------------------------------------------------------
+// NOTES_API is the only part that changes when a shared database is connected.
+const SAMPLE_NOTES=[{n:'Rasha',y:2009,t:'i miss when the whole class was online at 11pm',sample:1},
+ {n:'Ali',y:2010,t:'FarmVille at 6am before school. no regrets.',sample:1},
+ {n:'Dana',y:2011,t:'كنا نحكي ساعات عالشات وما نمل',sample:1},
+ {n:'',y:2009,t:'the chat pop sound. thats it. thats the note.',sample:1}];
+const NOTES_API={
+ shared:false, // set to true once notes are stored in the shared database
+ async list(){let mine=[];try{mine=JSON.parse(localStorage.getItem('wall-notes')||'[]')}catch(e){}return [...mine.reverse(),...SAMPLE_NOTES]},
+ async add(n){let mine=[];try{mine=JSON.parse(localStorage.getItem('wall-notes')||'[]')}catch(e){}mine.push(n);try{localStorage.setItem('wall-notes',JSON.stringify(mine.slice(-30)))}catch(e){}}};
+const gb=$('gb'),gby=$('gby');
+function applyNoteWording(){const sh=NOTES_API.shared;
+ $('madeup').textContent=sh?'Names and posts are made up. Yellow notes are from real visitors.':'Names and posts are made up. Yellow notes are for visitors to leave.';
+ {const sq=document.createElement('i');sq.style.cssText='width:12px;height:12px;margin-top:5px;background:#f6e27a;box-shadow:0 1px 2px #0002;flex:none;transform:rotate(-6deg)';
+  const t=document.createElement('div');const en=document.createElement('p');en.style.cssText='margin:0;color:#4b4f56;font-size:15px';
+  const ar=document.createElement('p');ar.lang='ar';ar.dir='rtl';ar.style.cssText='margin:4px 0 0;color:#4b4f56;font-size:15px;text-align:right';
+  en.textContent=sh?'The friends and posts here aren\'t real. The yellow notes are, written by people who miss it too.':'The friends and posts here aren\'t real. The yellow notes are for you: write down something you remember.';
+  ar.textContent=sh?'الأصحاب والبوستات هون مش حقيقيين، بس الأوراق الصفرا حقيقية، كتبوها ناس مشتاقين متلك.':'الأصحاب والبوستات هون مش حقيقيين. الأوراق الصفرا إلك، اكتب عليها شي بتتذكّرو.';
+  t.append(en,ar);$('sreal').replaceChildren(sq,t)}
+ $('gbh').textContent=sh?'Notes from real visitors':'Notes from visitors';
+ $('gbexp').textContent=sh?'Write a few words about what you miss. Your note will appear for the next visitors of this site.':'Write a few words about what you miss. Your note will appear for the next visitors of this site.';
+ $('gbexpar').textContent=sh?'اترك كلمة لكل حدا مشتاق متلك. رح تبيّن لكل حدا بيزور الموقع بعدك.':'اترك كلمة لكل حدا مشتاق متلك. رح تبيّن لكل حدا بيزور الموقع بعدك.';
+ $('coach').textContent=sh?'Miss those days? Leave a short note here. It will appear for the next visitors of this site.':'Miss those days? Leave a short note here.'}
+applyNoteWording();
+let nudged=false;
+// --- chapters ---
+const CHAP=[['Arabizi on every wall','عربي بالأحرف والأرقام'],['FarmVille season','أيام فارمفيل'],['the Timeline arrives','وصل التايملاين'],['Candy Crush requests','طلبات كاندي كراش'],['"feeling…" statuses','صار في feeling…'],['chat moves to Messenger','الشات انتقل عالماسنجر'],['On this day','بمتل هاليوم']];
+let chapT=0,chapD=0;function showChapter(i){clearTimeout(chapD);chapD=setTimeout(()=>showChapterNow(i),650)}
+function showChapterNow(i){if(i!==cur&&cur>=0)return;const c=document.getElementById('chap');if(!c||document.getElementById('start'))return;c.querySelector('b').textContent=ERAS[i].y;c.querySelector('span').textContent=CHAP[i][0];c.querySelector('small').textContent=CHAP[i][1];
+ c.classList.remove('on');void c.offsetWidth;c.classList.add('on');clearTimeout(chapT);chapT=setTimeout(()=>c.classList.remove('on'),5300)}
+// --- play the story ---
+let playing=false,playT=0;
+function storyBeats(){return meshes.filter(m=>m.userData.key).sort((a,b)=>b.userData.base.z-a.userData.base.z)}
+function stopStory(){if(!playing)return;playing=false;clearTimeout(playT);document.documentElement.classList.remove('playing');document.getElementById('playbar').hidden=true;lastUser=performance.now()}
+function playStory(){if(playing)return;['pv','gb','qz','pf','cw','cp','nt'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true});
+ playing=true;document.documentElement.classList.add('playing');document.getElementById('playbar').hidden=false;
+ const beats=storyBeats();let i=0;target=0;tx=0;ty=0;setTimeout(()=>showChapter(0),700);
+ const step=()=>{if(!playing)return;if(i>=beats.length){document.getElementById('playtxt').textContent='The end.';target=1;tx=0;ty=0;playT=setTimeout(()=>{stopStory();showRecap()},9000);return}
+  const m=beats[i++];target=clamp((8-(m.userData.base.z+5.5))/L);tx=cx2(m.userData.base.x*Math.min(1,cam.aspect*1.05)*.8);ty=0;lastUser=performance.now();
+  document.getElementById('playtxt').textContent=`Walking through the years · ${i} of ${beats.length}`;playT=setTimeout(step,i===1?6000:9000)};
+ step()}
+document.getElementById('playstop').addEventListener('click',stopStory);
+cv.addEventListener('pointerdown',()=>stopStory());addEventListener('wheel',()=>stopStory(),{passive:true});
+addEventListener('keydown',e=>{if(playing&&e.key!=='Tab')stopStory()});
+// --- compass toggle & just-memories mode ---
+{const root=document.documentElement,cb=document.getElementById('cmp');let showNav=false;try{showNav=localStorage.getItem('wall-nav')==='1'}catch(e){}
+ const setNav=v=>{showNav=v;root.classList.toggle('navhid',!v);cb.setAttribute('aria-pressed',v);cb.setAttribute('aria-label',v?'Hide map and arrows':'Show map and arrows');try{localStorage.setItem('wall-nav',v?'1':'0')}catch(e){}};
+ setNav(showNav);cb.addEventListener('click',()=>setNav(!showNav));
+ const zx=document.getElementById('zenx');const setZen=v=>{root.classList.toggle('zen',v);zx.hidden=!v};
+ document.getElementById('zen').addEventListener('click',e=>{e.stopPropagation();setZen(true)});zx.addEventListener('click',()=>setZen(false));
+ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;if(e.key==='h'||e.key==='H')setZen(!root.classList.contains('zen'));if(e.key==='Escape')setZen(false)})}
+// --- share your note as an image ---
+function shareCard(n){const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');
+ const g=x.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#f6efe3');g.addColorStop(1,'#e9dfe6');x.fillStyle=g;x.fillRect(0,0,1080,1920);
+ x.fillStyle='#3b5998';x.fillRect(0,0,1080,150);x.fillStyle='#fff';x.font='bold 64px "Lucida Grande",Tahoma,sans-serif';x.fillText('the wall',70,100);
+ x.save();x.translate(540,900);x.rotate(-.035);x.fillStyle='#0000001f';x.fillRect(-392,-382,800,800);x.fillStyle='#fff6b8';x.fillRect(-400,-400,800,800);x.fillStyle='#f1e08a';x.fillRect(-400,360,800,40);
+ x.fillStyle='#ffffffaa';x.fillRect(-120,-430,240,60);
+ const ar=/[\u0600-\u06FF]/.test(n.t);x.fillStyle='#3a3220';x.font='52px "Segoe Print","Bradley Hand","Comic Sans MS","Noto Sans Arabic",cursive';x.direction=ar?'rtl':'ltr';x.textAlign=ar?'right':'left';
+ lines(x,n.t,680).slice(0,8).forEach((l,i)=>x.fillText(l,ar?340:-340,-260+i*78));
+ x.direction='ltr';x.textAlign='left';x.font='34px "Lucida Grande",Tahoma,sans-serif';x.fillStyle='#7a6a40';x.fillText(`— ${n.n||'a visitor'}${n.y?', since '+n.y:''}`,-340,320);x.restore();
+ x.textAlign='center';x.fillStyle='#3b5998';x.font='bold 72px "Lucida Grande",Tahoma,sans-serif';x.fillText('Remember the wall',540,1500);
+ x.fillStyle='#5b6477';x.font='40px "Lucida Grande",Tahoma,sans-serif';x.fillText('I left a note. Leave yours.',540,1580);
+ const url=c.toDataURL('image/png');$('gbimg').src=url;$('gbdl').href=url;$('gbshare').hidden=false;
+ $('gbsh').onclick=async()=>{try{const b=await (await fetch(url)).blob();const f=new File([b],'my-note-on-the-wall.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:'I left a note on Remember the wall'});return}}catch(e){}toast('Sharing is not available here. Save the image instead.')};
+ $('gbshare').scrollIntoView({block:'nearest'})}
+// --- recap at the end ---
+let recapShown=false;
+function showRecap(){if(recapShown||!gb.hidden||!pv.hidden||!qz.hidden||!pf.hidden||document.getElementById('start'))return;recapShown=true;$('nudge').hidden=true;nudged=true;
+ const rows=[[ST.joined?'You joined in':'',ST.joined],['Posts you liked',ST.likes],['Comments you wrote',ST.comments],['Songs you played',ST.songs.size],['Friends you chatted with',[...ST.friends].map(n=>n.split(' ')[0]).join(', ')],['Your quiz result',ST.quiz],['Photos you added',ST.photos],['Notes you left',ST.notes]].filter(r=>r[0]&&r[1]);
+ $('pfh').textContent='Your visit';const box=document.createElement('div');box.style.cssText='display:grid;gap:10px';
+ const h=document.createElement('b');h.style.fontSize='18px';h.textContent=rows.length?'Here is what you did on the wall.':'You walked the whole wall.';
+ const dl=document.createElement('dl');dl.className='pinfo';rows.forEach(([a,v])=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=a;dd.textContent=v;dl.append(dt,dd)});
+ const p=document.createElement('p');p.style.margin=0;p.textContent=ST.notes?'Thanks for leaving a note.':'Before you go, leave a note for the next person who misses this.';
+ const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
+ if(!ST.notes){const b=document.createElement('button');b.type='button';b.className='btn';b.style.minHeight='36px';b.textContent='Leave a note';b.onclick=()=>{pf.hidden=true;openGB()};row.append(b)}
+ const k=document.createElement('button');k.type='button';k.className='btn g';k.style.minHeight='36px';k.textContent='Keep looking';k.onclick=()=>pf.hidden=true;row.append(k);
+ box.append(h,dl,p,row);$('pfb').replaceChildren(box);pf.hidden=false}
+function maybeNudge(){if(nudged||!gb.hidden||!pv.hidden||!qz.hidden||!pf.hidden||document.getElementById('start'))return;let posted=false;try{posted=!!JSON.parse(localStorage.getItem('wall-notes')||'[]').length}catch(e){}if(posted)return;nudged=true;$('nudge').hidden=false}
+setTimeout(maybeNudge,120000);
+$('nudge').addEventListener('click',e=>{if(e.target.closest('[data-gb]')||e.target.closest('#nudgex'))$('nudge').hidden=true});
+gby.innerHTML='<option value="">—</option><option value="2005">before 2006</option>'+Array.from({length:10},(_,i)=>2006+i).map(y=>`<option>${y}</option>`).join('')+'<option value="2016">after 2015</option><option value="0">never had an account</option>';
+function noteEl(n){const d=document.createElement('div');d.className='sticky';d.textContent=n.t;const sm=document.createElement('small');sm.textContent=`— ${n.n||'a visitor'}${+n.y?(n.y==2005?', since before 2006':n.y==2016?', joined after 2015':', since '+n.y):''}${n.sample?' · sample':''}`;d.append(sm);return d}
+async function renderNotes(){const all=await NOTES_API.list();
+ const l=$('gbl');l.replaceChildren(...all.map(noteEl));
+ const hint=document.createElement('small');hint.style.color='var(--soft)';hint.textContent=NOTES_API.shared?'Every note here was left by a real visitor.':'Notes marked "sample" are examples. For now your note is saved only in this browser.';l.prepend(hint);
+ $('gbside').replaceChildren(...all.slice(0,2).map(noteEl));const real=all.filter(n=>!n.sample).length;$('gbcount').hidden=!NOTES_API.shared;$('gbcount').textContent=`${real} ${real===1?'person has':'people have'} signed the wall`}
+let notesPlaced=0;
+function placeNote(n){const i=notesPlaced++,side=i%2?1:-1,k=Math.floor(i/2),row=k%3,col=Math.floor(k/3)%2;
+ const m=addCard(Object.assign({k:'note'},n),new THREE.Vector3(side*(5+col*2.7)+(Math.random()-.5)*.4,2.3-row*2.3,-L-6-Math.floor(k/6)*2.5),0);m.userData.tilt=(Math.random()-.5)*.5;return m}
+async function loadNotes(){(await NOTES_API.list()).slice(0,24).forEach(placeNote);renderNotes()}
+function openGB(){gb.hidden=false;renderNotes();$('gbt').focus({preventScroll:true})}
+document.addEventListener('click',e=>{if(e.target.closest('[data-gb]')){openGB();const c=document.getElementById('coach');if(c)c.hidden=true}});
+$('gbx').addEventListener('click',()=>gb.hidden=true);
+$('gbt').addEventListener('input',e=>$('gbc').textContent=e.target.value.length+'/200');
+let lastNote=-1e9;
+$('gbf').addEventListener('submit',async e=>{e.preventDefault();const t=$('gbt').value.trim().replace(/https?:\/\/\S+/g,'').slice(0,200);if(!t){$('gbt').focus();return}
+ if(performance.now()-lastNote<60000){$('gbnote').textContent='One note a minute, please.';return}
+ lastNote=performance.now();const n={n:$('gbn').value.trim().slice(0,40),y:+gby.value||0,t,at:Date.now()};
+ ST.notes++;await NOTES_API.add(n);const m=addCard(Object.assign({k:'note'},n),new THREE.Vector3(0,-.2,cam.position.z-5),0);m.userData.fresh=1;m.userData.tilt=.15;
+ $('gbt').value='';$('gbc').textContent='0/200';$('gbnote').textContent=NOTES_API.shared?'Your note is on the wall. It will appear for the next visitors of this site.':'Saved in this browser for now.';$('nudge').hidden=true;nudged=true;renderNotes();pop();shareCard(n)});
+
+// sound (WebAudio, original tones only)
+let AC=null,pad=null,soundOn=true;
+function tone(f1,f2,d,v){if(!soundOn||!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(f1,AC.currentTime);o.frequency.exponentialRampToValueAtTime(f2,AC.currentTime+d);g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}
+const pop=()=>tone(620,980,.12,.12),tick=()=>tone(1400,1200,.05,.05);
+function startPad(){// gentle music-box loop in C major (original)
+ const out=AC.createGain();out.gain.value=0;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;lp.connect(out);out.connect(AC.destination);
+ const hz=m=>440*2**((m-69)/12);
+ function pluck(m,t,v,dur){[[1,'sine',1],[2,'triangle',.18]].forEach(([mul,type,lv])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=hz(m)*mul;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v*lv,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(lp);o.start(t);o.stop(t+dur+.05)})}
+ const MAJ=[[48,52,55],[43,47,50],[45,48,52],[41,45,48]],MIN=[[45,48,52],[41,45,48],[48,52,55],[43,47,50]],pat=[0,1,2,3,2,1,2,1];
+ const mood=()=>({ch:MAJ,bpm:88,v:.085,sparse:0});
+ let next=AC.currentTime+.15,step=0;
+ setInterval(()=>{if(!soundOn||AC.state!=='running')return;if(next<AC.currentTime)next=AC.currentTime+.05;
+  while(next<AC.currentTime+.35){const md=mood(),e=60/md.bpm/2,ch=md.ch[Math.floor(step/8)%4],tones=[...ch.map(n=>n+12),ch[0]+24];
+   if(!md.sparse||step%2===0)pluck(tones[pat[step%8]],next,md.v,md.sparse?1.8:1.1);if(step%8===0)pluck(ch[0],next,.07,2.4);if(!md.sparse&&step%16===12)pluck(ch[2]+24,next+e/2,.05,.9);
+   next+=e;step++}},100);
+ out.gain.linearRampToValueAtTime(.5,AC.currentTime+2);return out}
+function applySound(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+ if(soundOn){AC.resume();pad=pad||startPad();pad.gain.cancelScheduledValues(AC.currentTime);pad.gain.linearRampToValueAtTime(.5,AC.currentTime+1.5)}else if(pad){pad.gain.cancelScheduledValues(AC.currentTime);pad.gain.linearRampToValueAtTime(0,AC.currentTime+.8)}}catch(err){}}
+const sndB=$('snd');
+sndB.addEventListener('click',e=>{e.stopPropagation();soundOn=!soundOn;sndB.setAttribute('aria-pressed',soundOn);sndB.textContent=soundOn?'♪ Sound on':'♪ Sound off';applySound()});
+const firstGesture=()=>{if(soundOn&&(!AC||AC.state!=='running'))applySound();if(AC&&AC.state==='running'){removeEventListener('pointerdown',firstGesture,true);removeEventListener('keydown',firstGesture,true)}};
+addEventListener('pointerdown',firstGesture,true);addEventListener('keydown',firstGesture,true);
+
+// songs inside the page (YouTube's own player; works on a normal website, not inside the Claude viewer)
+const YT_IDS={'Crazy':'-N4jf6rtyuw','Girlfriend':'Bg59q4puhmg','Wayah':'QFN5xMPFhyo','I Gotta Feeling':'uSD4vsh1zDA','Just the Way You Are':'LjhCEhWiKXk','Paradise':'1G4isv_Fylg','Fireflies':'psuRGfAaju4','Baby':'kffacxfA7G4','Love Story':'8xg3vE8Ie_E','Rolling in the Deep':'rYEDA3JcQqw','What Makes You Beautiful':'QJO3ROT-A4E','Aa Bali Habibi':'ZT6YMK3t96Q','Somebody That I Used to Know':'8UVNT4wvIGY','Call Me Maybe':'fWNaR-rxAic','Happy':'ZbZSe6N_BXs','Wake Me Up':'IcrbM1l_BoI','Hello':'YQHsXMglC9A'};
+const CAN_EMBED=!window.claude&&!/claude/i.test(location.hostname)&&/^https?:/.test(location.protocol);
+let ytReady=null,ytp=null;
+function loadYT(){if(ytReady)return ytReady;ytReady=new Promise((res,rej)=>{if(window.YT&&window.YT.Player)return res(window.YT);window.onYouTubeIframeAPIReady=()=>res(window.YT);const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=()=>{ytReady=null;rej('load')};document.head.append(sc);setTimeout(()=>rej('timeout'),12000)});return ytReady}
+function duck(on){try{if(!AC||!pad)return;pad.gain.cancelScheduledValues(AC.currentTime);pad.gain.linearRampToValueAtTime(on?0:(soundOn?.5:0),AC.currentTime+.8)}catch(e){}}
+function stopEmbed(){try{ytp&&ytp.destroy()}catch(e){}ytp=null;const b=$('ytbox');if(b){b.hidden=true;b.innerHTML=''}const a=$('spa');if(a)a.hidden=false;duck(false)}
+function playEmbed(it){const id=YT_IDS[it.s];if(!id||!CAN_EMBED)return false;$('spa').hidden=true;const box=$('ytbox');box.hidden=false;box.innerHTML='<div id="ytp"></div>';$('spnote').textContent='Loading…';
+ loadYT().then(YT=>{ytp=new YT.Player('ytp',{host:'https://www.youtube-nocookie.com',videoId:id,width:'100%',height:'100%',playerVars:{autoplay:1,rel:0,playsinline:1,modestbranding:1},
+  events:{onReady:()=>{$('spnote').textContent='Playing here. The background music pauses while it plays.'},onStateChange:e=>{if(e.data===1)duck(true);if(e.data===0||e.data===2)duck(false)},onError:()=>{stopEmbed();$('spnote').textContent='This one can only be played on YouTube. Use the button above.'}}})})
+  .catch(()=>{stopEmbed();$('spnote').textContent='The player could not load. Use the button above.'});return true}
+// post viewer: like, comment, friends reply
+const pv=$('pv'),SIL='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50"><rect width="50" height="50" fill="#d8dfea"/><circle cx="25" cy="20" r="9" fill="#fff"/><ellipse cx="25" cy="50" rx="17" ry="18" fill="#fff"/></svg>');
+$('meav').src=SIL;
+const POOL=[['Rawan Khalil','hahaha'],['Rami Itani','wlek shou hal 7aki'],['Lina Haddad','miss this'],['Tarek Fares','lol'],['Maya Nassar','omg i remember'],['Nour Saleh','3anjad?'],['Hiba Mroueh','haha so true'],['Karim Issa','ma32oul'],['Sara Mansour','ya3ni 7elo'],['Ziad Mrad','classic']];
+const REPLY=[['Lina Haddad','hahaha yes!!'],['Rami Itani','meshe l 7al'],['Rawan Khalil','lol same'],['Maya Nassar','omg ur back'],['Hiba Mroueh','missed u on here'],['Nour Saleh','wlek ahla w sahla'],['Tarek Fares','haha'],['Karim Issa','tamem']];
+function describe(it){
+ const n=it.n||'',k=it.k;
+ if(k==='song')return[n,`posted a song: ${it.a} - ${it.s}`,`“${it.t}”`];
+ if(k==='w')return[n,`wrote on ${it.to?it.to+'\'s wall':'your wall'}:`,`“${it.t}”`];
+ if(k==='gm')return[it.app,it.t,'Application request'];
+ if(k==='pol')return[it.by||'Photo',`“${it.t}”`,'Mobile uploads'];
+ if(k==='tf')return['Top Friends',it.n.join(', '),'8 of 8'];
+ if(k==='info')return['Information',it.rows.map(r=>r.join(': ')).join(' · '),''];
+ if(k==='cb')return[n,`“${it.t}”`,'Chat'];
+ if(k==='p')return[n,'poked you.',''];
+ if(k==='f')return[n,'wants to be your friend.','17 mutual friends'];
+ if(k==='g')return['Group invitation',it.t,it.m];
+ if(k==='n'||k==='b')return['Notification',it.t,it.m||''];
+ if(k==='gift')return[n,it.t,'Gifts'];
+ if(k==='ev')return[n,it.t,it.m];
+ if(k==='note')return[it.n||'A visitor',it.t,it.y?'Signed the wall · on it since '+it.y:'Signed the wall'];
+ return[n,it.t||'',''];}
+let cur_it=null,cur_m=null,rt=null;
+function renderComments(){const box=$('pvcm');box.innerHTML='';(cur_it.cm||[]).forEach(([a,b])=>{const p=document.createElement('p'),bb=document.createElement('b');bb.textContent=a;p.append(bb,b);box.append(p)})}
+function renderLikes(){$('pvl').textContent=cur_it.liked?'Unlike':'Like';const c=cur_it.likes;$('pvc').textContent=c?(cur_it.liked?(c>1?`You and ${c-1} other${c>2?'s':''} like this.`:'You like this.'):`${c} ${c>1?'people like':'person likes'} this.`):''}
+function openPost(it,m){if(it.k==='song')ST.songs.add(it.a+' - '+it.s);
+ if(it.likes==null){const h=[...JSON.stringify(it.t||it.n||it.app||'')].reduce((a,c)=>a+c.charCodeAt(0),0);it.likes=h%9;if(!it.cm){it.cm=[];const n=h%3;for(let i=0;i<n;i++)it.cm.push(POOL[(h+i*7)%POOL.length])}}
+ cur_it=it;cur_m=m||null;if(m){tx=cx2(m.position.x);ty=cy2(m.position.y);lastUser=performance.now()}const [a,b,c]=describe(it);
+ $('pvh').textContent=it.k==='song'?'♪ Shared song':it.k==='pol'?'Photo':'Post';
+ $('pvn').textContent=a;$('pvt').textContent=b;$('pvm').textContent=c;
+ $('pva').src=(it.n==='Guest'||it.by==='Guest')&&guestImg?guestImg.toDataURL():SIL;
+ const pi=$('pvimg');pi.hidden=!it.img;if(it.img)pi.src=it.img.toDataURL('image/jpeg',.85);
+ $('pvsong').hidden=it.k!=='song';
+ stopEmbed();if(it.k==='song'){const vid=YT_IDS[it.s];$('spl').href=vid?'https://www.youtube.com/watch?v='+vid:'https://www.youtube.com/results?search_query='+encodeURIComponent(it.a+' '+it.s);$('spnote').textContent=vid&&CAN_EMBED?'Tap the picture to play it here.':'Opens on YouTube.';$('spa').onclick=()=>{if(!playEmbed(it))$('spl').click()};$('spa').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('spa').onclick()}};const h=[...it.s].reduce((a,c)=>a+c.charCodeAt(0),0);$('spa').style.background=`linear-gradient(135deg,hsl(${h%360},45%,35%),hsl(${(h+70)%360},50%,16%))`}
+ renderLikes();renderComments();pv.hidden=false}
+const openSong=it=>{const m=meshes.find(m=>m.userData.it.k==='song'&&m.userData.it.s===it.s);openPost(m?m.userData.it:Object.assign({k:'song'},it),m)};
+$('pvx').addEventListener('click',()=>{pv.hidden=true;clearTimeout(rt);stopEmbed()});
+$('pvl').addEventListener('click',()=>{const it=cur_it;it.liked=!it.liked;it.likes+=it.liked?1:-1;ST.likes+=it.liked?1:-1;renderLikes();tick();if(it.liked&&cur_m)cur_m.userData.spin=1});
+$('pvf').addEventListener('submit',e=>{e.preventDefault();const v=$('pvi').value.trim();if(!v)return;ST.comments++;const it=cur_it;it.cm.push(['Guest',v]);$('pvi').value='';renderComments();$('pvcm').lastElementChild?.scrollIntoView({block:'nearest'});
+ clearTimeout(rt);const r=REPLY[Math.floor(Math.random()*REPLY.length)];const tp=document.createElement('p');tp.className='typing';tp.textContent=r[0].split(' ')[0]+' is writing a comment…';
+ rt=setTimeout(()=>$('pvcm').append(tp),700);
+ rt=setTimeout(()=>{it.cm.push(r);if(cur_it===it){renderComments();$('pvcm').lastElementChild?.scrollIntoView({block:'nearest'})}pop();const mm=cur_m;notify(`${r[0]} also commented on a post.`,()=>openPost(it,mm))},2400+Math.random()*1500)});
+
+// add a photo: becomes a polaroid and your profile picture
+$('phf').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f);const img=new Image();
+ img.onload=()=>{const W=232,H=200,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const r=Math.max(W/img.width,H/img.height),w=img.width*r,h=img.height*r;x.filter='sepia(.3) saturate(1.15) contrast(.95) brightness(1.04)';x.drawImage(img,(W-w)/2,(H-h)/2,w,h);x.filter='none';
+  const g=x.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,H*.8);g.addColorStop(0,'#0000');g.addColorStop(1,'#3a200a55');x.fillStyle=g;x.fillRect(0,0,W,H);
+  const d=new Date(),yy=String(2009+Math.floor(prog*6.99)).slice(2);x.fillStyle='#ff9a2e';x.font='bold 11px monospace';x.fillText(`'${yy} ${d.getMonth()+1} ${d.getDate()}`,W-62,H-8);
+  const a=document.createElement('canvas');a.width=a.height=120;const ax=a.getContext('2d');const s2=Math.min(img.width,img.height);ax.drawImage(img,(img.width-s2)/2,(img.height-s2)/2,s2,s2,0,0,120,120);
+  guestImg=a;$('meav').src=a.toDataURL();
+  const cap=$('st').value.trim()||'new profile pic!';$('st').value='';
+  const m=addCard({k:'pol',t:cap,img:c,by:'Guest'},new THREE.Vector3(.6,-.2,cam.position.z-5),0);m.userData.fresh=1;m.userData.tilt=.25;
+  ST.photos++;toast('Guest changed their profile picture.');URL.revokeObjectURL(url);e.target.value=''};
+ img.onerror=()=>toast('That file could not be opened as a photo.');img.src=url});
+
+// birthday wall post
+$('bd').addEventListener('click',e=>{const m=addCard({k:'w',n:'Guest',to:'Lina Haddad',t:'happy birthday Lina!!! have the best day <3'},new THREE.Vector3(-.4,-.2,cam.position.z-5),0);m.userData.fresh=1;
+ e.currentTarget.textContent='Posted on her wall';e.currentTarget.disabled=true;
+ setTimeout(()=>{toast('Lina Haddad: thank youuu!! miss u');pop();notify('Lina Haddad replied to your birthday post: "thank youuu!! miss u"',()=>find('happy birthday Lina'))},2200)});
+$('songs').innerHTML=SONGS.slice(-6).reverse().map((x,i)=>`<button type="button" data-s="${SONGS.indexOf(x)}">${esc(x.s)} <span>${esc(x.a)}</span></button>`).join('');
+$('songs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)openSong(SONGS[+b.dataset.s])});
+// sidebar & top bar actions
+function goYear(y){const i=ERAS.findIndex(e=>e.y==y);if(i<0)return;tx=0;ty=0;target=Math.min(1,(i*SPAN+14)/L);lastUser=performance.now()}
+// profiles
+const HOME=['Beirut','Jounieh','Saida','Tripoli','Zahle','Byblos','Batroun','Aley','Baabda','Baalbek','Chtaura','Bar Elias','Manara','Nabatieh','Tyre','Akkar'];
+const HT={'Rawan Khalil':'Manara','Hadi Nasr':'Baalbek','Bilal Hamdan':'Bar Elias','Ziad Mrad':'Zahle','Rana Saab':'Chouf','Nour Saleh':'Saida','Rami Itani':'Beirut','Hiba Mroueh':'Nabatieh','Khaled Sinno':'Tripoli'};
+const hashS=t=>[...t].reduce((a,c)=>a+c.charCodeAt(0),0);
+function allFriends(){const set=new Set();ERAS.forEach(e=>e.items.forEach(it=>{if(it.n&&typeof it.n==='string'&&/^[A-Za-z]+ [A-Za-z]+$/.test(it.n)&&it.n!=='Guest')set.add(it.n)}));return [...set].sort()}
+function goTo(m){if(!m)return;target=clamp((8-(m.userData.base.z+6))/L);tx=cx2(m.position.x);ty=0;lastUser=performance.now();setTimeout(()=>{m.userData.spin=1},900)}
+const pf=$('pf');
+function openFriends(){$('pfh').textContent='Friends';const g=document.createElement('div');g.className='fgrid';
+ g.append(...allFriends().map(n=>{const b=document.createElement('button');b.type='button';const im=document.createElement('img');im.src=SIL;im.alt='';b.append(im,n);b.onclick=()=>openProfile(n);return b}));
+ const p=document.createElement('p');p.style.margin=0;p.style.color='var(--soft)';p.textContent=allFriends().length+' friends';$('pfb').replaceChildren(p,g);pf.hidden=false}
+function openProfile(n){const h=hashS(n);$('pfh').textContent=n;
+ const lives=HOME[h%HOME.length];
+ const row=document.createElement('div');row.className='prow';const im=document.createElement('img');im.src=SIL;im.alt='';const nm=document.createElement('div');const b=document.createElement('b');b.textContent=n;const sm=document.createElement('div');sm.style.color='var(--soft)';sm.textContent='Friends since '+(2009+h%4);nm.append(b,sm);row.append(im,nm);
+ const dl=document.createElement('dl');dl.className='pinfo';[['Hometown',HT[n]||HOME[(h>>2)%HOME.length]],['Lives in',lives],['School','Class of '+(2009+h%3)],['Favorite app',['FarmVille','Pet Society','Bejeweled Blitz','Restaurant City'][h%4]]].forEach(([a,v])=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=a;dd.textContent=v;dl.append(dt,dd)});
+ const acts=document.createElement('div');acts.style.display='flex';acts.style.gap='8px';const fr=FR.find(x=>x.n===n);
+ if(fr){const mb=document.createElement('button');mb.type='button';mb.className='btn';mb.style.minHeight='36px';mb.textContent='Send a message';mb.onclick=()=>{pf.hidden=true;fl.querySelector(`[data-n="${CSS.escape(n)}"]`)?.click()};acts.append(mb)}
+ const posts=[];ERAS.forEach(e=>e.items.forEach(it=>{if(it.n===n)posts.push([e.y,it])}));
+ const h3=document.createElement('b');h3.textContent=`Wall · ${posts.length} post${posts.length===1?'':'s'}`;
+ const pl=document.createElement('div');pl.className='plist';pl.append(...posts.map(([y,it])=>{const bt=document.createElement('button');bt.type='button';const sp2=document.createElement('span');sp2.textContent=y;const d=describe(it);bt.append(sp2,(it.t&&it.k!=='song'&&it.k!=='gm'?it.t:d[1]||''));bt.onclick=()=>{pf.hidden=true;goTo(meshes.find(m=>m.userData.it===it))};return bt}));
+ $('pfb').replaceChildren(row,dl,acts,h3,pl);pf.hidden=false}
+$('pfx').addEventListener('click',()=>pf.hidden=true);
+document.addEventListener('click',e=>{if(e.target.closest('[data-friends]'))openFriends();if(e.target.closest('[data-quiz]'))openQuiz()});
+$('pvn').style.cursor='pointer';$('pvn').addEventListener('click',()=>{const n=$('pvn').textContent;if(allFriends().includes(n)){pv.hidden=true;openProfile(n)}});
+$('wn').style.cursor='pointer';$('wn').addEventListener('click',()=>{const n=$('wn').textContent;if(allFriends().includes(n))openProfile(n)});
+document.querySelector('.pymk b')?.addEventListener('click',()=>openProfile('Karim Issa'));
+// quiz app
+const QZ=[['Your Saturday night in 2010?',['Online on chat until 3am','Out with everyone, back at sunrise','Family dinner, then more family']],
+ ['Your phone ringtone?',['A song off the radio','The default Nokia tone','On silent. Always.']],
+ ['Your profile picture?',['A mirror photo','A group photo, you are somewhere in it','A cartoon character']],
+ ['Where do you sit in class?',['Front row','Back row','Next to the window']]];
+const RES=[['Man2ouche zaatar','Reliable, loved by everyone, best first thing in the morning.'],['Falafel sandwich','Loud, generous, always a little late.'],['Knefe','Sweet, a bit dramatic, worth the wait.'],['Ka3ke','Classic. Walks everywhere and knows everyone.']];
+const qz=$('qz');let qi=0,qs=0;
+function openQuiz(){qi=0;qs=0;renderQuiz();qz.hidden=false}
+function renderQuiz(){const b=$('qzb');
+ if(qi<QZ.length){const [q,opts]=QZ[qi];const bar=document.createElement('div');bar.className='qbar';const bi=document.createElement('i');bi.style.width=(qi/QZ.length*100)+'%';bar.append(bi);
+  const h=document.createElement('b');h.textContent=`${qi+1}. ${q}`;const o=document.createElement('div');o.className='qopt';
+  o.append(...opts.map((t,i)=>{const bt=document.createElement('button');bt.type='button';bt.textContent=t;bt.onclick=()=>{qs+=i*(qi+1);qi++;tick();renderQuiz()};return bt}));b.replaceChildren(bar,h,o);return}
+ const r=RES[qs%RES.length];const box=document.createElement('div');box.className='qres';const s1=document.createElement('span');s1.textContent='You are…';const s2=document.createElement('b');s2.textContent=r[0];const s3=document.createElement('span');s3.textContent=r[1];box.append(s1,s2,s3);
+ const row=document.createElement('div');row.style.display='flex';row.style.gap='8px';const post=document.createElement('button');post.type='button';post.className='btn';post.style.minHeight='36px';post.textContent='Post to my wall';
+ post.onclick=()=>{ST.quiz=r[0];const m=addCard({k:'s',n:'Guest',t:`took the quiz "Which Lebanese snack are you?" and got: ${r[0]}!`,cm:[]},new THREE.Vector3(.3,-.2,cam.position.z-5),0);m.userData.fresh=1;qz.hidden=true;toast('Posted to your wall.');
+  setTimeout(()=>{const c=[['Rawan Khalil','haha this is SO you'],['Rami Itani','ana tele3t falafel lol'],['Lina Haddad','accurate']][Math.floor(Math.random()*3)];m.userData.it.cm.push(c);pop();notify(`${c[0]} commented on your quiz result.`,()=>openPost(m.userData.it,m))},2500)};
+ const again=document.createElement('button');again.type='button';again.className='btn g';again.style.minHeight='36px';again.textContent='Take it again';again.onclick=openQuiz;row.append(post,again);b.replaceChildren(box,row)}
+$('qzx').addEventListener('click',()=>qz.hidden=true);
+function find(q){q=q.toLowerCase();const m=meshes.find(m=>{const it=m.userData.it;return [it.n,it.t,it.app,it.a,it.s].some(v=>v&&String(v).toLowerCase().includes(q))});
+ if(!m){toast('No results for “'+q+'”');return}target=Math.max(0,Math.min(1,(8-(m.userData.base.z+6))/L));lastUser=performance.now();setTimeout(()=>{m.userData.spin=1},900)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-find],[data-chat]');if(!b)return;
+ if(b.dataset.go)goYear(b.dataset.go);else if(b.dataset.find)find(b.dataset.find);else{cp.hidden=false;ct.setAttribute('aria-expanded',true)}});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.value.trim()){find(e.target.value.trim());e.target.blur()}});
+$('af').addEventListener('click',e=>{e.target.textContent='Friend request sent';e.target.disabled=true});
+$('lo').addEventListener('click',()=>{toast('Logging out is not an option. Stay a while.')});
+setInterval(()=>{const f=FR[Math.floor(Math.random()*FR.length)];if(f===open)return;f.on=f.on?0:1;if(f.on&&f.i>=f.l.length)f.i=0;renderList()},5200);
+}
+</script>
+</body>
+</html>
